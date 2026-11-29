@@ -2,7 +2,7 @@
 
 ## Kundendemo online öffnen
 
-Die [Website](https://pictureresolve.vercel.app/) und die [Redaktion](https://pictureresolve.vercel.app/redaktion/) verwenden denselben Vorschauzugang. Das private Zugangsdokument liegt auf diesem Rechner unter `.local/vercel-demo/zugang.txt`. In der Redaktion unter **Seiten → Startseite** eine eigene Überschrift eintragen und über **Bild wechseln → Datei hochladen** ein Foto bis 4 MiB einsetzen. **Vorschau öffnen** zeigt den Entwurf. Nach **Veröffentlichen** zeigt auch ein neuer Tab im selben Browser die Änderung. **Demo neu starten** stellt die Beispiele wieder her.
+Die [Website](https://pictureresolve.vercel.app/) ist öffentlich zugänglich. Für die [Redaktion](https://pictureresolve.vercel.app/redaktion/) ist der Redaktionszugang erforderlich. Das private Zugangsdokument liegt auf diesem Rechner unter `.local/vercel-demo/zugang.txt`. In der Redaktion unter **Seiten → Startseite** eine eigene Überschrift eintragen und über **Bild wechseln → Datei hochladen** ein Foto bis 4 MiB einsetzen. **Vorschau öffnen** zeigt den Entwurf. Nach **Veröffentlichen** zeigt auch ein neuer Tab im selben Browser die Änderung. **Demo neu starten** stellt die Beispiele wieder her.
 
 Der persönliche Teststand ist für bis zu acht Stunden verfügbar. Das Kontaktformular zeigt eine Testbestätigung. Für die dauerhaften Inhalte und das echte Postfach ist der Studio-Server vorgesehen.
 
@@ -14,9 +14,9 @@ Der persönliche Teststand ist für bis zu acht Stunden verfügbar. Das Kontaktf
 | Kampagne direkt prüfen | [Imagefilm](http://127.0.0.1:4281/leistungen/imagefilme/) · [Recruitingfilm](http://127.0.0.1:4281/leistungen/recruitingfilme/) |
 | Inhalte ändern | [Redaktion](http://127.0.0.1:4281/redaktion/) |
 | Zustellung einer Testanfrage nachsehen | [Mailpit](http://127.0.0.1:8025/) |
-| Zugriffsschutz und TLS testen | [Geschützte lokale Abnahme](https://localhost:4443/) |
+| HTTPS testen | [Lokale Abnahme](https://localhost:4443/) |
 
-Die lokalen CMS-Zugangsdokumente liegen unter `.local/picture-resolve/zugang-studio-admin.txt` und `.local/picture-resolve/zugang-redaktion.txt`. Für den vorgelagerten HTTPS-Test liegen Benutzername und Passwort in `.local/caddy/testzugang.txt`. Die geprüfte Übergabesicherung des CMS und des Zustellprotokolls liegt in `.local/uebergabe-sicherung-20261117/`. Der Datenordner, die Sicherung und die Zugangsdokumente sind vom Git-Repository ausgeschlossen. Der HTTPS-Test verwendet ein lokales Zertifikat. Die Bereitstellung auf einer von außen erreichbaren Kundendomain benötigt einen Kundenhost mit DNS-Zugang.
+Die lokalen CMS-Zugangsdokumente liegen unter `.local/picture-resolve/zugang-studio-admin.txt` und `.local/picture-resolve/zugang-redaktion.txt`. Die geprüfte Übergabesicherung des CMS und des Zustellprotokolls liegt in `.local/uebergabe-sicherung-20261117/`. Der Datenordner, die Sicherung und die Zugangsdokumente sind vom Git-Repository ausgeschlossen. Der HTTPS-Test verwendet ein lokales Zertifikat. Die Bereitstellung auf einer von außen erreichbaren Kundendomain benötigt einen Kundenhost mit DNS-Zugang.
 
 ## Redaktionsrundgang
 

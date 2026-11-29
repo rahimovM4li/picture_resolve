@@ -1,4 +1,7 @@
 import { customerDemo } from "@/lib/demo";
+import { hasDemoAccess } from "@/lib/cms/demo-access";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import { Editor, Login } from "./studio";
 import "./studio.css";
 
@@ -16,6 +19,7 @@ export default async function Redaktion({
   const { editorState } = await import("@/lib/cms/dashboard");
   const { eintrag } = await searchParams;
   if (customerDemo) {
+    if (!hasDemoAccess(await headers())) redirect("/redaktion/");
     const { inDemo, readDemo, demoUser } = await import("@/lib/cms/demo-store");
     const initial = await inDemo(await readDemo(), () => editorState(demoUser));
     return (

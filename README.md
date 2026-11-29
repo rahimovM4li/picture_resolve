@@ -4,7 +4,7 @@ Deutschsprachige Website für Imagefilme und Recruitingfilme. Ein Node-Prozess l
 
 ## Auf diesem Rechner
 
-Die [Vorschau](http://127.0.0.1:4281/) und die [Redaktion](http://127.0.0.1:4281/redaktion/) teilen sich den lokalen Datenbestand. Das [Testpostfach](http://127.0.0.1:8025/) nimmt ausschließlich Testnachrichten entgegen. Für den passwortgeschützten [HTTPS-Test](https://localhost:4443/) wird eine lokale Zertifizierungsstelle verwendet.
+Die [Vorschau](http://127.0.0.1:4281/) und die [Redaktion](http://127.0.0.1:4281/redaktion/) teilen sich den lokalen Datenbestand. Das [Testpostfach](http://127.0.0.1:8025/) nimmt ausschließlich Testnachrichten entgegen. Für den lokalen [HTTPS-Test](https://localhost:4443/) wird eine lokale Zertifizierungsstelle verwendet.
 
 ## Neue Installation
 

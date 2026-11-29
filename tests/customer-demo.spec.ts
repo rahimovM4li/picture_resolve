@@ -8,6 +8,22 @@ test.skip(
   "Benötigt eine separate Kundendemo und ihren Vorschauzugang.",
 );
 
+test("Besucher öffnen Seiten und Bilder ohne Anmeldung, Redaktionszugriffe verlangen Zugangsdaten", async ({ request }) => {
+  for (const path of ["/", "/projekte/", "/kontakt/", "/assets/projects/hopp-portraet.webp"]) {
+    const response = await request.get(path);
+    expect(response.status()).toBe(200);
+    expect(response.headers()["www-authenticate"]).toBeUndefined();
+  }
+  const responses = [
+    await request.get("/redaktion/"),
+    await request.post("/api/cms/preview/"),
+  ];
+  for (const response of responses) {
+    expect(response.status()).toBe(401);
+    expect(response.headers()["www-authenticate"]).toContain("Basic");
+  }
+});
+
 test("Kunde kann Titel und Bild privat entwerfen, ansehen, veröffentlichen und zurücksetzen", async ({
   browser,
   baseURL,
@@ -21,7 +37,7 @@ test("Kunde kann Titel und Bild privat entwerfen, ansehen, veröffentlichen und 
   expect(unauthenticated.status()).toBe(401);
   const options = { baseURL, httpCredentials: { username, password } };
   const customer = await browser.newContext(options);
-  const observer = await browser.newContext(options);
+  const observer = await browser.newContext({ baseURL });
   try {
     const page = await customer.newPage();
     const published = await customer.newPage();

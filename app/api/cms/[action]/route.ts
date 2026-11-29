@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { randomUUID } from "node:crypto";
 import { customerDemo } from "@/lib/demo";
+import { demoLoginRequired, hasDemoAccess } from "@/lib/cms/demo-access";
 import {
   CmsError,
   collections,
@@ -54,6 +55,7 @@ export async function POST(
   ctx: { params: Promise<{ action: string }> },
 ) {
   try {
+    if (customerDemo && !hasDemoAccess(req.headers)) return demoLoginRequired();
     const origin = req.headers.get("origin");
     if (!origin || new URL(origin).host !== req.headers.get("host"))
       throw new CmsError("Die Anfrage stammt nicht von dieser Website.", 403);
