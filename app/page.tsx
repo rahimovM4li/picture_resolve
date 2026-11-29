@@ -4,9 +4,10 @@ import { CtaLabel } from "@/components/cta-label";
 import { FilmWalkthrough } from "@/components/film-walkthrough";
 import { CineTitle } from "@/components/cine-title";
 import { HomeEditorialMotion } from "@/components/home-editorial-motion";
+import { HomePartners } from "@/components/home-partners";
 import { HomeProcess } from "@/components/home-process";
+import { GoogleReviews } from "@/components/google-reviews";
 import { StudioReference } from "@/components/reference";
-import Image from "next/image";
 import Link from "@/components/site-link";
 import { Arrow, ContactBand, Frame } from "@/components/ui";
 import type { homePage } from "@/content/editorial";
@@ -17,6 +18,7 @@ import {
   getSettings,
 } from "@/lib/public-content";
 import { ProjectCard } from "@/components/project-card";
+import { ProjectTimeline } from "@/components/project-timeline";
 
 import { pageMeta, origin } from "@/lib/seo";
 import "./home-editorial.css";
@@ -119,7 +121,7 @@ export default async function Home() {
             </div>
           </div>
         </section>
-        <section className="home-works">
+        <section className="home-works" id="projekte">
           <div className="wrap" data-portfolio-track>
             <div className="home-heading home-heading-split">
               <div>
@@ -136,7 +138,7 @@ export default async function Home() {
                 <CtaLabel>Alle Projekte</CtaLabel> <Arrow diagonal />
               </Link>
             </div>
-            <div className="home-film-grid">
+            <ProjectTimeline className="home-film-grid">
               {projects.map((project, index) => (
                 <ProjectCard
                   key={project.slug}
@@ -145,7 +147,7 @@ export default async function Home() {
                   placement="home"
                 />
               ))}
-            </div>
+            </ProjectTimeline>
           </div>
         </section>
         <section className="home-process">
@@ -171,29 +173,8 @@ export default async function Home() {
         {allProjects.some(
           (p) => home.walkthrough.href === `/projekte/${p.slug}/`,
         ) && <FilmWalkthrough filmWalkthrough={home.walkthrough} />}
-        <section className="studio-partners" aria-label="Zusammenarbeit">
-          <p className="home-kicker">Zusammenarbeit</p>
-          <div className="partner-strip" aria-hidden="true">
-            {[0, 1, 2].map((copy) => (
-              <Image
-                key={copy}
-                src={home.partnersImage}
-                width={2295}
-                height={122}
-                alt=""
-                unoptimized
-              />
-            ))}
-          </div>
-          <Image
-            className="partner-still"
-            src={home.partnersStill}
-            width={1191}
-            height={280}
-            alt={home.partnersAlt}
-            unoptimized
-          />
-        </section>
+        <HomePartners home={home} />
+        <GoogleReviews />
         <StudioReference entries={home.testimonials} />
       </HomeEditorialMotion>
       <ContactBand

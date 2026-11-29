@@ -1,6 +1,7 @@
 import { Frame } from "@/components/ui";
 import Link from "@/components/site-link";
 import { PortfolioFilters } from "@/components/portfolio-filters";
+import { ProjectTimeline } from "@/components/project-timeline";
 import type { Project } from "@/content/projects";
 
 export function PortfolioGallery({ projects }: { projects: Project[] }) {
@@ -8,7 +9,7 @@ export function PortfolioGallery({ projects }: { projects: Project[] }) {
     <section className="reference-gallery" aria-label="Projektarchiv">
       <div className="reference-gallery-inner">
         <PortfolioFilters />
-        <div className="reference-gallery-grid">
+        <ProjectTimeline className="reference-gallery-grid">
           {projects.map((project) => (
             <article key={project.slug} data-project-type={project.type}>
               <Link
@@ -39,7 +40,7 @@ export function PortfolioGallery({ projects }: { projects: Project[] }) {
               </Link>
             </article>
           ))}
-        </div>
+        </ProjectTimeline>
       </div>
     </section>
   );

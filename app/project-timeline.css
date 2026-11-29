@@ -1,0 +1,138 @@
+.project-thread {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .project-timeline:is(.home-film-grid, .reference-gallery-grid) {
+    --project-gap: clamp(36px, 8vw, 56px);
+    --project-neon: #ff3b43;
+    counter-reset: project-stop;
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--project-gap);
+  }
+  .project-timeline > article {
+    position: relative;
+    counter-increment: project-stop;
+    padding-inline-start: 38px;
+    min-width: 0;
+  }
+  .project-timeline > article::before,
+  .project-timeline > article::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+  }
+  .project-timeline > article::before {
+    inset: 22px auto calc(-1 * var(--project-gap) - 22px) 13px;
+    width: 1px;
+    background: color-mix(in srgb, var(--project-neon) 50%, transparent);
+  }
+  .project-timeline > article:last-of-type::before,
+  .reference-gallery:has(input[value="film"]:checked) article:nth-last-child(1 of [data-project-type="film"])::before,
+  .reference-gallery:has(input[value="archive"]:checked) article:nth-last-child(1 of [data-project-type="archive"])::before {
+    content: none;
+  }
+  .project-timeline > article::after {
+    z-index: 2;
+    top: 9px;
+    left: 0;
+    width: 27px;
+    height: 27px;
+    box-sizing: border-box;
+    display: grid;
+    place-items: center;
+    border: 1px solid #bd4149;
+    border-radius: 50%;
+    background: var(--project-neon);
+    transform: scale(0.22);
+    font: 650 10px/1 var(--sans);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
+  }
+  .project-timeline > article[data-current-stop]::after {
+    content: counter(project-stop, decimal-leading-zero) / "";
+    transform: scale(1);
+    background: #200f13;
+    color: #ffbfc0;
+  }
+  .project-timeline .archive-card-number {
+    display: none;
+  }
+  .project-thread {
+    display: block;
+    position: absolute;
+    inset: 22px auto auto 0;
+    z-index: 1;
+    width: 27px;
+    height: 0;
+    overflow: clip;
+    pointer-events: none;
+  }
+}
+
+@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+  .project-thread > span {
+    position: absolute;
+    inset: 0;
+    transform: translateY(-100%);
+    background:
+      radial-gradient(ellipse at center, #fff1e6 0 1px, #ff494f 2px, transparent 4px) center bottom / 9px 8px no-repeat,
+      radial-gradient(ellipse at center, #ff343d99, transparent 72%) center bottom / 25px 20px no-repeat,
+      linear-gradient(to top, #ff9d91, #ff3945 35%, transparent) center bottom / 3px 52px no-repeat,
+      linear-gradient(#e74a52, #e74a52) center / 1px 100% no-repeat;
+  }
+  .project-timeline .archive-card {
+    transition: transform 600ms var(--ease), opacity 600ms var(--ease);
+  }
+  .project-timeline > article[data-project-entry="waiting"]:not(:focus-within) .archive-card {
+    opacity: 0;
+    transform: translateX(var(--project-entry-x, -16px));
+    transition: none;
+  }
+  .home-film-grid > article:nth-child(even),
+  .reference-gallery:has(input[value="all"]:checked) article:nth-child(even),
+  .reference-gallery:has(input[value="film"]:checked) article:nth-child(even of [data-project-type="film"]),
+  .reference-gallery:has(input[value="archive"]:checked) article:nth-child(even of [data-project-type="archive"]) {
+    --project-entry-x: 16px;
+  }
+  .project-timeline > article:focus-within .archive-card {
+    transition: none;
+  }
+  .project-timeline > article::after {
+    transition: transform 260ms var(--ease), background-color 200ms ease;
+  }
+  .project-timeline > [data-current-stop]::after {
+    animation: project-stop-light 950ms ease-out;
+  }
+  .project-timeline > [data-project-entry="revealed"] :is(.home-film-image, .reference-project-image)::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    pointer-events: none;
+    inset: 0 auto 0 0;
+    width: 62%;
+    opacity: 0;
+    background:
+      linear-gradient(90deg, transparent, #ff4a50 55%, #ffd1cc 68%, transparent) top / 100% 2px no-repeat,
+      radial-gradient(ellipse at 55% 0, #ff243a70, transparent 65%),
+      linear-gradient(90deg, transparent, #ff454d80, transparent) bottom / 100% 1px no-repeat;
+    animation: project-edge-light 880ms ease-in-out 90ms;
+  }
+}
+
+@keyframes project-stop-light {
+  30% {
+    color: white;
+    border-color: #ff9a96;
+    box-shadow: 0 0 6px var(--project-neon), 0 0 19px #ff233e80, inset 0 0 7px #ff233e60;
+  }
+}
+
+@keyframes project-edge-light {
+  from { opacity: 0; transform: translateX(-100%); }
+  24% { opacity: 1; }
+  to { opacity: 0; transform: translateX(165%); }
+}

@@ -1,20 +1,14 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useRef, useState } from "react";
 import Link from "./site-link";
-import { CtaLabel } from "./cta-label";
+import { Play } from "./ui";
 import type { FilmDialog } from "./film";
 import type { Project } from "@/content/projects";
 
 const loadPlayer = () => import("./film");
 
-export function ReelTrigger({
-  project,
-  children,
-}: {
-  project: Project;
-  children: ReactNode;
-}) {
+export function ReelTrigger({ project }: { project: Project }) {
   const destination = `/projekte/${project.slug}/`;
   const [Player, setPlayer] = useState<typeof FilmDialog | null>(null);
   const [opening, setOpening] = useState(false);
@@ -48,21 +42,19 @@ export function ReelTrigger({
         <button
           type="button"
           ref={trigger}
-          data-cta
           data-cine-magnetic
-          aria-label={`${opening ? "Öffnet …" : "Studiofilm"} ${project.video?.duration} – Film ansehen`}
           aria-haspopup="dialog"
           aria-busy={opening || undefined}
           onPointerEnter={prepare}
           onFocus={prepare}
           onClick={open}
         >
-          <span className="reel-strip" aria-hidden="true">
-            {children}
+          <span className="reel-play">
+            <Play />
           </span>
           <span className="reel-label">
-            <CtaLabel>{opening ? "Öffnet …" : "Studiofilm"}</CtaLabel>{" "}
-            <small>{project.video?.duration}</small>
+            {opening ? "Film wird geöffnet …" : "Film ansehen"}
+            <small>{project.video?.duration} Min.</small>
           </span>
         </button>
         <noscript>

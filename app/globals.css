@@ -9,6 +9,7 @@
   --serif: "PR Instrument Serif", var(--font-display), Georgia, serif;
   --sans: "PR Manrope", var(--font-text), Arial, sans-serif;
   --line: #d4d1c8;
+  --image-radius: 8px;
   --gutter: clamp(20px, 5.2vw, 92px);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -63,6 +64,11 @@ video {
   background-image: var(--frame-preview);
   background-position: center;
   background-size: cover;
+}
+:where(.home-service-card, .archive-card-frame, .home-stage-frame, .home-quote-photo,
+  .walk-frame, .reference-project-image, .scene-frame, .case-print > div,
+  .case-shot, .studio-portrait-wipe) {
+  border-radius: var(--image-radius);
 }
 @media (max-width: 600px) and (orientation: portrait) {
   .frame-photo {

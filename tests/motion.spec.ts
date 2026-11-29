@@ -131,21 +131,34 @@ test("the service card tilts toward the pointer and returns to its neutral plane
   await expect.poll(async () => (await transformOf(card)).tilt).toBeLessThan(0.002);
 });
 
-test("partner strip moves with reading position and shows a single static logo sheet under reduced motion", async ({ page }) => {
+test("partner strip loops independently of scroll and can be paused", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/", { waitUntil: "networkidle" });
   await page.evaluate(() => document.fonts.ready);
   await pinRange(page.locator("[data-process-pin]"));
   const section = page.getByRole("region", { name: "Zusammenarbeit" });
   const production = section.locator(".partner-strip");
   const presentation = section.getByRole("img", { name: /Mercedes-Benz.*Bosch/i });
-  await expect(section.getByRole("img")).toHaveCount(1);
-  await section.evaluate((node) => scrollTo({ top: scrollY + node.getBoundingClientRect().top - innerHeight * 0.8, behavior: "instant" }));
+  const pause = section.getByRole("checkbox", { name: "Logo-Animation pausieren" });
+  for (const name of ["BMW", "Steigenberger Hotels & Resorts", "Douglas", "Pommes Freunde"]) {
+    await expect(section.getByRole("img", { name, exact: true })).toHaveCount(1);
+  }
+  await expect(presentation).toHaveCount(1);
+  await section.scrollIntoViewIfNeeded();
   await expect(production).toBeVisible();
+  await expect(production).toHaveCSS("animation-duration", "96s");
+  await expect(production).toHaveCSS("animation-iteration-count", "infinite");
   const start = (await transformOf(production)).x;
-  await section.evaluate((node) => scrollTo({ top: scrollY + node.getBoundingClientRect().top - innerHeight * 0.25, behavior: "instant" }));
-  await expect.poll(async () => (await transformOf(production)).x).toBeLessThan(start - 20);
+  await expect.poll(async () => (await transformOf(production)).x).toBeLessThan(start - 4);
+  await pause.focus();
+  await page.keyboard.press("Space");
+  await expect(pause).toBeChecked();
+  await expect(production).toHaveCSS("animation-play-state", "paused");
+  await section.locator(".partner-pause-control").click();
+  await expect(production).toHaveCSS("animation-play-state", "running");
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(production).toBeHidden();
+  await expect(pause).toBeHidden();
   await presentation.scrollIntoViewIfNeeded();
   await expect(presentation).toBeInViewport();
   expect((await presentation.boundingBox())!.width).toBeGreaterThan(250);

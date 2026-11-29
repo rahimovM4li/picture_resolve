@@ -12,11 +12,8 @@ for (const viewport of screens) {
     await page.setViewportSize(viewport);
     await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "light" });
     await page.goto("/");
-    const reelFrames = page.locator(".reel-cell:visible img");
-    await expect(reelFrames).toHaveCount(viewport.width < 768 ? 1 : 3);
-    await reelFrames.evaluateAll(async (images) => {
-      await Promise.all(images.map((image) => (image as HTMLImageElement).decode()));
-    });
+    const trigger = page.getByRole("button", { name: /^Film ansehen/ });
+    await expect(trigger.locator(".reel-play")).toBeVisible();
     await page.evaluate(async () => {
       await document.fonts.ready;
       await Promise.all([...document.images].filter((image) => image.loading !== "lazy").map((image) => image.decode().catch(() => undefined)));

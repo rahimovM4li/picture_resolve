@@ -223,10 +223,12 @@ test("reduced motion keeps the screen and reel still while the requested film pl
 
 test("phone chooses the compact film, plays it, and preserves the close action", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
   const start = page.getByRole("button", { name: /Film ansehen/ });
   await start.click();
   const dialog = page.getByRole("dialog", { name: "Kamerastudie bei Nacht" });
+  await expect(dialog).toHaveCSS("animation-name", "film-rise");
   const player = dialog.locator("video");
   await expect.poll(() => player.evaluate((video: HTMLVideoElement) => video.currentTime)).toBeGreaterThan(0);
   expect(await player.evaluate((video: HTMLVideoElement) => video.currentSrc)).toMatch(/\/studiofilm-720\.mp4$/);
