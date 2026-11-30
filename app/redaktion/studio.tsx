@@ -267,6 +267,7 @@ export function Editor({
     ? (state.templates[active.collection + "/" + active.id] ??
       state.templates[active.collection])
     : {};
+  const sections = fieldGroups(draft, active?.collection === "pages" ? active.id : undefined);
   return (
     <UploadLimitMiB.Provider value={demo ? 4 : 64}><UploadContext.Provider value={upload}>
       <section inert={!ready} className="cms-workspace">
@@ -574,13 +575,13 @@ export function Editor({
                     className="cms-anchors"
                     aria-label="Abschnitte im Editor"
                   >
-                    {fieldGroups(draft).map((g) => (
+                    {sections.map((g) => (
                       <a key={g.id} href={"#cms-" + g.id}>
                         {g.label}
                       </a>
                     ))}
                   </nav>
-                  {fieldGroups(draft).map((g) => (
+                  {sections.map((g) => (
                     <section
                       key={g.id}
                       id={"cms-" + g.id}
@@ -606,7 +607,7 @@ export function Editor({
                                   : undefined
                               }
                               field={key}
-                              path={active.collection + "." + key}
+                              path={(active.id === "home-v3" ? active.id : active.collection) + "." + key}
                               value={value}
                               sample={templates?.[key] ?? value}
                               media={mediaChoices}

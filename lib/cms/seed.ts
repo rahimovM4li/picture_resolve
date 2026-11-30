@@ -9,6 +9,7 @@ import {
 } from "@/content/editorial";
 import { contactPage } from "@/content/inquiry";
 import { legalPages } from "@/content/studio";
+import { homeV3 } from "@/content/home-v3";
 import type { CmsSeed } from "./types";
 
 export const seedDocuments: CmsSeed[] = [
@@ -34,6 +35,7 @@ export const seedDocuments: CmsSeed[] = [
   })),
   { collection: "settings", id: "site", data: settings },
   { collection: "pages", id: "home", data: homePage },
+  { collection: "pages", id: "home-v3", data: homeV3 },
   { collection: "pages", id: "archive", data: archivePage },
   { collection: "pages", id: "studio", data: studioPage },
   { collection: "pages", id: "contact", data: contactPage },

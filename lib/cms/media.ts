@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import sharp from "sharp";
 import { database } from "./accounts.mjs";
 import { CmsError, type Medium } from "./types";
+import type { HomeV3 } from "@/content/home-v3";
 
 function mediaDb() {
   const db = database();
@@ -194,14 +195,32 @@ export function mediumResponse(
       status: 404,
       headers: { "Cache-Control": "private, no-store" },
     });
-  if (
-    !privateAccess &&
-    (name.startsWith("original.") ||
-      !db
-        .prepare("SELECT 1 FROM docs WHERE instr(live,?)>0 LIMIT 1")
-        .get("/medien/" + id + "/"))
-  )
-    return notFound();
+  if (!privateAccess) {
+    if (name.startsWith("original.")) return notFound();
+    const prefix = "/medien/" + id + "/";
+    const refs = db
+      .prepare("SELECT collection,id,live FROM docs WHERE instr(live,?)>0")
+      .all(prefix);
+    const published = refs.some((ref) => {
+      if (ref.collection !== "pages" || ref.id !== "home-v3") return true;
+      const page: HomeV3 = JSON.parse(String(ref.live));
+      const sources = [
+        page.hero.poster,
+        page.hero.video,
+        ...page.services.cards.map((card) => card.image),
+        ...page.clients.logos
+          .filter((logo) => logo.approved && logo.visible)
+          .map((logo) => logo.image),
+        ...page.comparison.ringImages.map((image) => image.src),
+        ...page.person.steps.map((step) => step.src),
+        ...(page.person.approved
+          ? [page.person.portrait, page.person.video]
+          : []),
+      ];
+      return sources.some((src) => src?.startsWith(prefix));
+    });
+    if (!published) return notFound();
+  }
   const meta = db
     .prepare(
       "SELECT mime,length(bytes) AS size FROM media_files WHERE id=? AND name=?",

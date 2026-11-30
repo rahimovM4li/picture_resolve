@@ -15,6 +15,36 @@ export function FilmWalkthrough({
 }: {
   filmWalkthrough: typeof homePage.walkthrough;
 }) {
+  return (
+    <section id="filmstudie" className="film-walk" aria-labelledby="walk-title">
+      <div className="wrap">
+        <header className="walk-heading">
+          <div>
+            <p className="eyebrow">
+              <i aria-hidden="true" />
+              {filmWalkthrough.title}
+            </p>
+            <h2 id="walk-title">
+              {filmWalkthrough.heading} <em>{filmWalkthrough.accent}</em>
+            </h2>
+          </div>
+          <SiteLink className="line-link" href={filmWalkthrough.href} data-cta>
+            <CtaLabel>Zum ganzen Film</CtaLabel> <Arrow diagonal />
+          </SiteLink>
+        </header>
+        <WalkSequence filmWalkthrough={filmWalkthrough} />
+      </div>
+    </section>
+  );
+}
+
+export function WalkSequence({
+  filmWalkthrough,
+  questions,
+}: {
+  filmWalkthrough: typeof homePage.walkthrough;
+  questions?: string[];
+}) {
   const sequenceRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -125,46 +155,33 @@ export function FilmWalkthrough({
   }, []);
 
   return (
-    <section className="film-walk" aria-labelledby="walk-title">
-      <div className="wrap">
-        <header className="walk-heading">
-          <div>
-            <p className="eyebrow">
-              <i aria-hidden="true" />
-              {filmWalkthrough.title}
-            </p>
-            <h2 id="walk-title">
-              {filmWalkthrough.heading} <em>{filmWalkthrough.accent}</em>
-            </h2>
+    <div className="walk-sequence" ref={sequenceRef}>
+      {filmWalkthrough.scenes.map((scene, index) => (
+        <figure key={scene.seconds}>
+          <div className="walk-frame">
+            <Frame
+              src={scene.image}
+              alt={scene.alt}
+              sizes="(min-width: 900px) 59vw, (min-width: 700px) 35vw, 92vw"
+            />
+            <span className="walk-stage-clock" aria-hidden="true">
+              <span data-clock={scene.timecode} />
+              <span data-clock={`/ ${filmWalkthrough.duration}`} />
+            </span>
           </div>
-          <SiteLink className="line-link" href={filmWalkthrough.href} data-cta>
-            <CtaLabel>Zum ganzen Film</CtaLabel> <Arrow diagonal />
-          </SiteLink>
-        </header>
-        <div className="walk-sequence" ref={sequenceRef}>
-          {filmWalkthrough.scenes.map((scene) => (
-            <figure key={scene.seconds}>
-              <div className="walk-frame">
-                <Frame
-                  src={scene.image}
-                  alt={scene.alt}
-                  sizes="(min-width: 900px) 59vw, (min-width: 700px) 35vw, 92vw"
-                />
-                <span className="walk-stage-clock" aria-hidden="true">
-                  {scene.timecode} <span>/ {filmWalkthrough.duration}</span>
-                </span>
-              </div>
-              <figcaption>
-                <time dateTime={`PT${scene.seconds}S`}>
-                  {scene.timecode} Min.
-                </time>
-                <h3>{scene.heading}</h3>
-                <p>{scene.caption}</p>
-              </figcaption>
-            </figure>
-          ))}
-        </div>
-      </div>
-    </section>
+          <figcaption>
+            <time
+              dateTime={`PT${scene.seconds}S`}
+              aria-hidden={questions ? true : undefined}
+              data-clock={questions ? `${scene.timecode} Min.` : undefined}
+            >
+              {questions ? null : `${scene.timecode} Min.`}
+            </time>
+            <h3>{questions?.[index] ?? scene.heading}</h3>
+            {!questions && <p>{scene.caption}</p>}
+          </figcaption>
+        </figure>
+      ))}
+    </div>
   );
 }

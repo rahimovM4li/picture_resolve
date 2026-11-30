@@ -1,7 +1,8 @@
-import type { homePage } from "@/content/editorial";
 import { Frame } from "@/components/ui";
 
-export function HomeProcess({ stages }: { stages: typeof homePage.steps }) {
+interface ProcessStage { title: string; text: string; src: string; alt: string; credit: string }
+
+export function HomeProcess({ stages }: { stages: ProcessStage[] }) {
   return (
     <>
       <div className="home-process-progress" aria-hidden="true">

@@ -73,6 +73,27 @@
   box-shadow: inset 0 -1px #ffffff24;
   backdrop-filter: blur(24px);
 }
+.pr-home-progress {
+  display: none;
+}
+@media (width < 1024px) {
+  .pr-home-progress {
+    display: block;
+    position: absolute;
+    inset: auto 0 0;
+    height: 2px;
+    pointer-events: none;
+    background: #ffffff24;
+  }
+  .pr-home-progress::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--red);
+    transform: scaleX(var(--page-progress, 0));
+    transform-origin: left;
+  }
+}
 .pr-header-inner {
   width: 100%;
   max-width: 1600px;

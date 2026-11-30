@@ -3,10 +3,12 @@
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import serviceAliases from "@/content/service-aliases.json";
 import type { ServicePageContent } from "@/content/services";
 import Link from "@/components/site-link";
 import { Arrow } from "@/components/ui";
 import { CtaLabel } from "./cta-label";
+import { HomeHeaderProgress } from "./home-scroll-progress";
 import "@/app/navigation.css";
 
 type MenuLink = { label: string; href: string };
@@ -55,7 +57,10 @@ export function Header({
     "slug" | "inquiryLabel" | "inquiryShortLabel"
   >[];
 }) {
-  const path = usePathname().replace(/\/$/, "") || "/";
+  const pathname = usePathname().replace(/\/$/, "") || "/";
+  const path = Object.hasOwn(serviceAliases, pathname)
+    ? serviceAliases[pathname as keyof typeof serviceAliases]
+    : pathname;
   const service = services.find((s) => path === "/leistungen/" + s.slug);
   const contact = service
     ? {
@@ -219,6 +224,7 @@ export function Header({
             </noscript>
           </div>
         </div>
+        {path === "/" && <HomeHeaderProgress />}
       </header>
       {service && !open && (
         <div className="pr-campaign-bar">

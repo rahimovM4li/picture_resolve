@@ -80,7 +80,7 @@ export async function POST(request: Request) {
       400,
     );
   const values = parseInquiry(input);
-  const errors = validateInquiry(values);
+  const errors = validateInquiry(values, input.form === "homepage" ? "homepage" : "contact");
   if (Object.keys(errors).length)
     return reply({ status: "invalid", errors }, 422);
   if (customerDemo) return reply({ status: "demo" });

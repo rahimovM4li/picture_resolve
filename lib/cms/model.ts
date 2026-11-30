@@ -3,6 +3,8 @@ import { statSync } from "node:fs";
 import { resolve } from "node:path";
 import { database } from "./accounts.mjs";
 import { seedDocuments } from "./seed";
+import { homeV3 } from "@/content/home-v3";
+import { validateHomeV3 } from "./validate-home-v3";
 import { customerDemo } from "../demo";
 import {
   CmsError,
@@ -60,7 +62,16 @@ export function template(collection: Collection, id: string): Fields {
 
 export function initStore() {
   const db = database();
-  if (db.prepare("SELECT 1 FROM cms_state WHERE key='initialized'").get())
+  const initialized = db
+    .prepare("SELECT 1 FROM cms_state WHERE key='initialized'")
+    .get();
+  if (
+    initialized &&
+    (process.env.CMS_PILOT === "1" ||
+      db
+        .prepare("SELECT 1 FROM cms_state WHERE key='home-v3:archive-link'")
+        .get())
+  )
     return db;
   db.exec("BEGIN IMMEDIATE");
   try {
@@ -82,6 +93,36 @@ export function initStore() {
         insert.run(collection, id, json, json);
       }
       db.prepare("INSERT INTO cms_state VALUES('initialized','1')").run();
+    }
+    if (process.env.CMS_PILOT !== "1") {
+      // Take one transaction-consistent copy of both versions and their revision
+      // numbers. The old document stays available to the project archive.
+      const legacy = db
+        .prepare("SELECT * FROM docs WHERE collection='pages' AND id='home'")
+        .get();
+      if (legacy)
+        db.prepare(
+          "INSERT OR IGNORE INTO cms_state(key,value) VALUES('home-v3:legacy-backup',?)",
+        ).run(JSON.stringify(legacy));
+      const json = JSON.stringify(homeV3);
+      db.prepare(
+        "INSERT OR IGNORE INTO docs(collection,id,draft,live,revision,liveRevision) VALUES('pages','home-v3',?,?,1,1)",
+      ).run(json, json);
+      // Some local V3 drafts predate the optional customer archive link.
+      // json_insert leaves existing properties, rows and arrangements intact.
+      const archive = JSON.stringify(homeV3.clients.archive);
+      db.prepare(
+        `UPDATE docs SET
+        draft=json_insert(draft,'$.clients.archive',json(?)),
+        live=json_insert(live,'$.clients.archive',json(?))
+        WHERE collection='pages' AND id='home-v3' AND (
+          json_type(draft,'$.clients.archive') IS NULL OR
+          (live IS NOT NULL AND json_type(live,'$.clients.archive') IS NULL)
+        )`,
+      ).run(archive, archive);
+      db.prepare(
+        "INSERT OR IGNORE INTO cms_state(key,value) VALUES('home-v3:archive-link','1')",
+      ).run();
     }
     db.exec("COMMIT");
   } catch (e) {
@@ -151,7 +192,13 @@ const optional = new Set([
   "concept",
   "isConcept",
 ]);
-function shape(value: Value, sample: Value, field: string, path: string) {
+function shape(
+  value: Value,
+  sample: Value,
+  field: string,
+  path: string,
+  strict = false,
+) {
   const fail = () => {
     throw new CmsError("Ungültiger Feldaufbau: " + path);
   };
@@ -161,15 +208,21 @@ function shape(value: Value, sample: Value, field: string, path: string) {
       return fail();
     for (const [i, v] of value.entries())
       if (sample.length)
-        shape(v, sample[i] ?? sample[0], String(i), path + " / " + (i + 1));
+        shape(
+          v,
+          sample[i] ?? sample[0],
+          String(i),
+          path + " / " + (i + 1),
+          strict,
+        );
   } else if (sample !== null && typeof sample === "object") {
     if (!value || typeof value !== "object" || Array.isArray(value))
       return fail();
     for (const key of Object.keys(value))
       if (!Object.hasOwn(sample, key)) return fail();
     for (const [key, expected] of Object.entries(sample)) {
-      if (value[key] === undefined && optional.has(key)) continue;
-      shape(value[key], expected, key, path + " / " + key);
+      if (!strict && value[key] === undefined && optional.has(key)) continue;
+      shape(value[key], expected, key, path + " / " + key, strict);
     }
   } else if (
     typeof value !== typeof sample ||
@@ -189,10 +242,12 @@ function safeLocal(value: string) {
 }
 // Vercel serves the public directory from the CDN, outside function bundles.
 const demoAssets = new Set<string>();
-if (customerDemo) JSON.stringify(seedDocuments, (_key, value) => {
-  if (typeof value === "string" && value.startsWith("/assets/")) demoAssets.add(value);
-  return value;
-});
+if (customerDemo)
+  JSON.stringify(seedDocuments, (_key, value) => {
+    if (typeof value === "string" && value.startsWith("/assets/"))
+      demoAssets.add(value);
+    return value;
+  });
 function mediaUrl(value: string, kind: "video" | "image" | "captions") {
   const ext = {
     video: /\.(?:mp4|webm)$/i,
@@ -203,9 +258,11 @@ function mediaUrl(value: string, kind: "video" | "image" | "captions") {
     safeLocal(value) &&
     /^\/assets\/[\w./-]+$/.test(value) &&
     ext.test(value) &&
-    (customerDemo ? demoAssets.has(value) : statSync(resolve("public", "." + value), {
-      throwIfNoEntry: false,
-    })?.isFile())
+    (customerDemo
+      ? demoAssets.has(value)
+      : statSync(resolve("public", "." + value), {
+          throwIfNoEntry: false,
+        })?.isFile())
   )
     return;
   if (
@@ -273,6 +330,15 @@ function inspectFields(
   if (key === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))
     throw new CmsError("Bitte die Kontaktadresse prüfen.");
   if (key === "href" || key === "url" || /Href$/.test(key)) {
+    if (path.startsWith("home-v3.") && /^\/?#/.test(value)) {
+      if (
+        /^\/?#(?:start|zusammenarbeit|wettbewerb|leistungen|projekte|google-bewertungen|vergleich|unterschied|investition|prozess|faq|kontakt|anfrage-formular)$/.test(
+          value,
+        )
+      )
+        return;
+      throw new CmsError("Unbekannter Abschnitt auf der Startseite: " + value);
+    }
     if (allowedExternal(value)) return;
     if (
       /^mailto:[^?\s@]+@[^?\s@]+$/.test(value) ||
@@ -287,10 +353,18 @@ function inspectFields(
     )
       throw new CmsError("Unbekanntes Linkziel: " + value);
   }
-  if (key === "source" && value && !allowedExternal(value) && !safeLocal(value))
+  if (/Url$/.test(key) && value && !allowedExternal(value))
+    throw new CmsError("Für Quellen eine vollständige HTTPS-Adresse angeben.");
+  if (
+    key === "source" &&
+    !path.startsWith("home-v3.") &&
+    value &&
+    !allowedExternal(value) &&
+    !safeLocal(value)
+  )
     throw new CmsError("Quellenangabe prüfen.");
   if (
-    /^(image|src|poster|logo|compactSrc|captions|partnersStill|partnersImage|regionalImage)$/i.test(
+    /^(image|src|portrait|video|poster|logo|compactSrc|captions|partnersStill|partnersImage|regionalImage)$/i.test(
       key,
     ) &&
     value
@@ -299,14 +373,16 @@ function inspectFields(
       value,
       key === "captions"
         ? "captions"
-        : path.includes(".video.") && ["src", "compactSrc"].includes(key)
+        : key === "video" ||
+            (path.includes(".video.") && ["src", "compactSrc"].includes(key))
           ? "video"
           : "image",
     );
 }
 function validate(doc: CmsDoc, all: CmsDoc[]) {
   const { collection, id, data } = doc;
-  shape(data, template(collection, id), collection, collection);
+  const homepage = collection === "pages" && id === "home-v3";
+  shape(data, template(collection, id), collection, collection, homepage);
   const required =
     collection === "projects"
       ? [
@@ -340,9 +416,11 @@ function validate(doc: CmsDoc, all: CmsDoc[]) {
               "seoTitle",
               "seoDescription",
             ]
-          : collection === "pages"
-            ? ["title", "seoTitle", "seoDescription"]
-            : ["name", "email", "logo"];
+          : homepage
+            ? []
+            : collection === "pages"
+              ? ["title", "seoTitle", "seoDescription"]
+              : ["name", "email", "logo"];
   for (const field of required)
     if (typeof data[field] !== "string" || !data[field].trim())
       throw new CmsError("Pflichtfeld fehlt: " + fieldLabel(field));
@@ -435,6 +513,8 @@ function validate(doc: CmsDoc, all: CmsDoc[]) {
   );
   const urls = new Set([
     "/",
+    "/imagefilm/",
+    "/recruitingfilm/",
     "/kontakt/",
     "/ueber-uns/",
     "/projekte/",
@@ -442,7 +522,8 @@ function validate(doc: CmsDoc, all: CmsDoc[]) {
     "/datenschutz/",
     ...all.map((d) => previewPath(d.collection, d.id, d.data) ?? ""),
   ]);
-  inspectFields(data, "", collection, urls, projects, services);
+  inspectFields(data, "", homepage ? id : collection, urls, projects, services);
+  if (homepage) validateHomeV3(data as typeof homeV3, all);
 }
 function entry(collection: Collection, id: string, revision: number) {
   const doc = documents().find(
@@ -483,7 +564,16 @@ function protectPublicReferences(doc: CmsDoc, others: CmsDoc[]) {
       ) === path
     );
   };
-  const refs = others.filter((d) => linked(d.data, ""));
+  const refs = others.filter(
+    (d) =>
+      linked(d.data, "") ||
+      (d.collection === "pages" &&
+        d.id === "home-v3" &&
+        doc.collection === "projects" &&
+        (d.data as typeof homeV3).projects.featured.some(
+          (item) => item.slug === previous.slug,
+        )),
+  );
   if (refs.length)
     throw new CmsError(
       "Zuerst die veröffentlichten Verweise ersetzen: " +
@@ -533,7 +623,13 @@ export function mutate(
       const doc = entry(collection, id, revision);
       if (operation === "save") {
         if (!data) throw new CmsError("Inhalte fehlen.");
-        shape(data, template(collection, id), collection, collection);
+        shape(
+          data,
+          template(collection, id),
+          collection,
+          collection,
+          collection === "pages" && id === "home-v3",
+        );
         db.prepare(
           "UPDATE docs SET draft=?,revision=revision+1,error='' WHERE collection=? AND id=?",
         ).run(JSON.stringify(data), collection, id);
@@ -556,6 +652,10 @@ export function mutate(
             others.some(
               (other) =>
                 other.data.showreelSlug === doc.data.slug ||
+                (other.collection === "pages" &&
+                  other.id === "home-v3" &&
+                  (other.data as typeof homeV3).hero.showreelSlug ===
+                    doc.data.slug) ||
                 (other.collection === "services" &&
                   (other.data.feature as Fields)?.projectSlug ===
                     doc.data.slug),

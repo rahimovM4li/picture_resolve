@@ -9,7 +9,7 @@ export function StudioReference({
   const testimonials = entries.filter((t) => t.review === "approved");
   if (!testimonials.length) return null;
   return (
-    <section className="studio-reference" aria-label="Kundenstimme">
+    <section id="kundenstimme" className="studio-reference" aria-label="Kundenstimme">
       <div className="wrap home-quote-pair">
         <div className="home-quote-photo" data-clip>
           <Frame

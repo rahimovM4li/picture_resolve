@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { randomUUID } from "node:crypto";
 import { customerDemo } from "@/lib/demo";
-import { demoLoginRequired, hasDemoAccess } from "@/lib/cms/demo-access";
+import { demoLoginRequired, demoPreviewProof, hasDemoAccess } from "@/lib/cms/demo-access";
 import {
   CmsError,
   collections,
@@ -69,6 +69,7 @@ export async function POST(
       if (action === "logout") {
         jar.delete(demoCookie);
         jar.delete("pr_cms_preview");
+        jar.delete("pr_demo_preview_proof");
         return json({ ok: true });
       }
       if (action === "login" || action === "account")
@@ -129,6 +130,7 @@ async function edit(
     const jar = await cookies();
     const selected = jar.get("pr_cms_preview")?.value;
     jar.delete("pr_cms_preview");
+    if (customerDemo) jar.delete("pr_demo_preview_proof");
     return new Response(null, {
       status: 303,
       headers: {
@@ -180,13 +182,18 @@ async function edit(
         const path = previewPath(collection, id, doc.data);
         if (!path)
           throw new CmsError("Für die Vorschau fehlt ein gültiger URL-Name.");
-        (await cookies()).set("pr_cms_preview", collection + "/" + id, {
+        const selection = collection + "/" + id;
+        const options = {
           path: "/",
           httpOnly: true,
           secure,
-          sameSite: "strict",
+          sameSite: "strict" as const,
           maxAge: 3600,
-        });
+        };
+        const jar = await cookies();
+        jar.set("pr_cms_preview", selection, options);
+        if (customerDemo)
+          jar.set("pr_demo_preview_proof", demoPreviewProof(selection, Date.now() + 3600000), options);
         return json({ path });
       }
       if (!["save", "publish", "create", "delete"].includes(action))

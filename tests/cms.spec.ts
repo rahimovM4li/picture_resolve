@@ -51,7 +51,7 @@ async function signIn(page: Page, name: string, password: string) {
 function adminCredentials() {
   return readFileSync(loginFile!, "utf8").trim().split(/\r?\n/);
 }
-test("Startseite: Bild im Editor hochladen und den neuen Titel in Bewegung prüfen", async ({
+test("V3: Entwurf bearbeiten, privat prüfen, veröffentlichen und wiederherstellen", async ({
   page,
   browser,
 }) => {
@@ -64,47 +64,100 @@ test("Startseite: Bild im Editor hochladen und den neuen Titel in Bewegung prüf
   await page.getByRole("button", { name: "Seiten", exact: true }).click();
   await page.getByRole("searchbox").fill("Start");
   await page.getByRole("button", { name: "Startseite", exact: true }).click();
-  const heading = page
-    .getByRole("group", { name: "Hauptüberschrift", exact: true })
-    .getByRole("textbox")
-    .first();
-  const original = await heading.inputValue();
-  await heading.fill("Werkstattgeschichten aus Düsseldorf");
-  const picker = page.locator("#cms-medien > .cms-picker").first();
-  const originalImage = await picker.locator("input").inputValue();
-  const altField = page
-    .locator("#cms-medien")
-    .getByRole("textbox", { name: "Alternativtext", exact: true });
-  const originalAlt = await altField.inputValue();
-  await picker.getByRole("button", { name: "Bild wechseln" }).click();
-  const dialog = picker.getByRole("dialog");
-  await dialog.getByRole("button", { name: "Datei hochladen" }).click();
-  await dialog
-    .getByLabel("Datei · bis 64 MiB")
-    .setInputFiles(
-      join(process.cwd(), "public/assets/projects/hopp-portraet.webp"),
-    );
-  const alt = "Porträt aus der Werkstatt im Hochformat";
-  await dialog
-    .getByLabel("Alternativtext (bei Bildern erforderlich)")
-    .fill(alt);
-  await dialog
-    .getByLabel("Quelle und Nutzungsrecht")
-    .fill("Studio · lokaler Bedienungstest");
-  await dialog.getByRole("button", { name: "Hochladen", exact: true }).click();
-  await expect(dialog).toBeHidden();
-  await expect(altField).toHaveValue(alt);
-  const uploaded = await picker.locator("input").inputValue();
-  const visitor = await browser.newContext({
-    viewport: { width: 1440, height: 900 },
-    reducedMotion: "no-preference",
+  await expect(
+    page
+      .getByRole("navigation", { name: "Abschnitte im Editor" })
+      .getByRole("link"),
+  ).toHaveCount(13);
+
+  const hero = page.locator("#cms-hero");
+  const heading = hero.getByRole("textbox", {
+    name: "Hauptüberschrift",
+    exact: true,
   });
+  const primary = hero
+    .getByRole("group", { name: "Erste Schaltfläche", exact: true })
+    .getByRole("textbox", { name: "Beschriftung", exact: true });
+  const chart = page
+    .locator("#cms-comparison")
+    .getByRole("textbox", { name: "Diagrammtitel", exact: true });
+  const step = page
+    .locator("#cms-person")
+    .getByRole("group", { name: "Prozessschritte", exact: true })
+    .getByRole("textbox", { name: "Titel", exact: true })
+    .first();
+  const project = page
+    .locator("#cms-projects")
+    .getByRole("combobox", { name: "Projekt auswählen" })
+    .first();
+  const faq = page.locator("#cms-faq");
+  const picker = hero.locator(".cms-picker").first();
+  const original = {
+    heading: await heading.inputValue(),
+    cta: await primary.inputValue(),
+    chart: await chart.inputValue(),
+    step: await step.inputValue(),
+    slug: await project.inputValue(),
+    image: await picker.locator("input").inputValue(),
+    alt: await hero.getByLabel("Alternativtext", { exact: true }).inputValue(),
+  };
+  const id = "qa-" + randomBytes(4).toString("hex");
+  const visitor = await browser.newContext({ reducedMotion: "reduce" });
   const site = await visitor.newPage();
+  let uploaded = "";
   try {
+    await heading.fill("Werkstattgeschichten " + id);
+    await primary.fill("Film anfragen " + id);
+    await chart.fill("Illustration " + id);
+    await step.fill("Vorgespräch " + id);
+    await project.selectOption("hinter-der-kamera");
+    await faq
+      .getByRole("button", { name: "Fragen und Antworten ergänzen" })
+      .click();
+    await faq
+      .getByRole("textbox", { name: "Frage", exact: true })
+      .last()
+      .fill("Neue Frage " + id);
+    await faq
+      .getByRole("textbox", { name: "Antwort", exact: true })
+      .last()
+      .fill("Neue Antwort " + id);
+    await faq
+      .getByRole("button", { name: /nach oben/ })
+      .last()
+      .click();
+    await picker.getByRole("button", { name: "Bild wechseln" }).click();
+    const dialog = picker.getByRole("dialog");
+    await dialog.getByRole("button", { name: "Datei hochladen" }).click();
+    await dialog
+      .getByLabel("Datei · bis 64 MiB")
+      .setInputFiles(
+        join(process.cwd(), "public/assets/projects/hopp-portraet.webp"),
+      );
+    await dialog
+      .getByLabel("Alternativtext (bei Bildern erforderlich)")
+      .fill("Werkstattporträt " + id);
+    await dialog
+      .getByLabel("Quelle und Nutzungsrecht")
+      .fill("Studio · lokaler Bedienungstest");
+    await dialog
+      .getByRole("button", { name: "Hochladen", exact: true })
+      .click();
+    await expect(dialog).toBeHidden();
+    uploaded = await picker.locator("input").inputValue();
+    await expect(
+      hero.getByLabel("Alternativtext", { exact: true }),
+    ).toHaveValue("Werkstattporträt " + id);
+    await page.getByRole("button", { name: "Entwurf speichern" }).click();
+    await expect(page.getByRole("status")).toContainText("Entwurf gespeichert");
+    await page.reload();
+    await expect(project).toHaveValue("hinter-der-kamera");
+    await expect(heading).toHaveValue("Werkstattgeschichten " + id);
     await page.getByRole("button", { name: "Vorschau öffnen" }).click();
-    await expect(page.locator("h1")).toContainText("Werkstattgeschichten");
+    await expect(page.locator("h1")).toContainText(id);
+    expect(new URL(page.url()).search).toBe("");
     await site.goto(origin);
-    await expect(site.locator("h1")).not.toContainText("Werkstattgeschichten");
+    await expect(site.locator("h1")).not.toContainText(id);
     await page
       .getByRole("button", { name: "Entwurfsvorschau beenden" })
       .click();
@@ -112,52 +165,111 @@ test("Startseite: Bild im Editor hochladen und den neuen Titel in Bewegung prüf
       .getByRole("button", { name: "Veröffentlichen", exact: true })
       .click();
     await expect(page.getByRole("status")).toContainText("Veröffentlicht");
-    await site.setViewportSize({ width: 390, height: 844 });
-    await site.reload({ waitUntil: "domcontentloaded" });
-    const glyph = site.locator("h1 .cine-glyph").first();
-    await expect(glyph).toHaveText("Werkstattgeschichten");
-    const photo = site.locator(".premiere-frame img");
-    await expect(photo).toHaveAttribute("alt", alt);
-    const motion = await site.evaluate(async () => {
-      const word = document.querySelector("h1 .cine-glyph")!,
-        image = document.querySelector(".premiere-frame img")!;
-      const letters = new Set<string>(),
-        photos = new Set<string>();
-      for (let i = 0; i < 65; i++) {
-        await new Promise(requestAnimationFrame);
-        letters.add(getComputedStyle(word).transform);
-        photos.add(getComputedStyle(image).transform);
-      }
-      return [letters.size, photos.size];
-    });
-    expect(motion[0]).toBeGreaterThan(1);
-    expect(motion[1]).toBeGreaterThan(1);
-    expect(
-      await photo.evaluate((img: HTMLImageElement) => img.currentSrc),
-    ).toContain("portrait-");
-    await site.emulateMedia({ reducedMotion: "reduce" });
-    for (const width of [360, 390, 768, 1440]) {
-      await site.setViewportSize({ width, height: 900 });
-      await expect(glyph).toBeVisible();
-      const rect = await glyph.boundingBox();
-      expect(rect!.x).toBeGreaterThanOrEqual(-1);
-      expect(rect!.x + rect!.width).toBeLessThanOrEqual(width + 1);
-      expect(await glyph.evaluate((el) => el.getAnimations().length)).toBe(0);
-    }
+    await site.reload();
+    await expect(site.locator("h1")).toContainText(id);
+    await expect(
+      site.getByRole("link", { name: "Film anfragen " + id }),
+    ).toBeVisible();
+    await expect(
+      site.getByText("Illustration " + id, { exact: true }),
+    ).toHaveCount(1);
+    await expect(
+      site.getByText("Vorgespräch " + id, { exact: true }),
+    ).toHaveCount(1);
+    await expect(
+      site.getByText("Neue Frage " + id, { exact: true }),
+    ).toHaveCount(1);
+    await expect(
+      site.locator('img[alt="Werkstattporträt ' + id + '"]'),
+    ).toHaveCount(1);
   } finally {
     await visitor.close();
-    await page.goto("/redaktion/?eintrag=pages%2Fhome");
-    await heading.fill(original);
-    await chooseMedia(picker, originalImage);
-    await altField.fill(originalAlt);
+    await page.goto("/redaktion/?eintrag=pages%2Fhome-v3");
+    await heading.fill(original.heading);
+    await primary.fill(original.cta);
+    await chart.fill(original.chart);
+    await step.fill(original.step);
+    await project.selectOption(original.slug);
+    const added = faq.locator(".cms-array-item").filter({
+      has: faq.page().getByRole("textbox", { name: "Frage", exact: true }),
+    });
+    for (const row of await added.all()) {
+      if (
+        (await row
+          .getByRole("textbox", { name: "Frage", exact: true })
+          .inputValue()) ===
+        "Neue Frage " + id
+      ) {
+        await row
+          .getByRole("button", { name: "Entfernen", exact: true })
+          .click();
+        break;
+      }
+    }
+    if (uploaded) {
+      await chooseMedia(picker, original.image);
+      await hero
+        .getByLabel("Alternativtext", { exact: true })
+        .fill(original.alt);
+    }
     await page
       .getByRole("button", { name: "Veröffentlichen", exact: true })
       .click();
     await expect(page.getByRole("status")).toContainText("Veröffentlicht");
-    await call(page.request, "delete-medium", { id: uploaded.split("/")[2] });
+    if (uploaded)
+      await call(page.request, "delete-medium", { id: uploaded.split("/")[2] });
   }
 });
 const suffix = () => randomBytes(5).toString("hex");
+
+test("Projektarchiv und Filmstudie bearbeiten ihre Präsentation auf der Startseite", async ({
+  page,
+  browser,
+}) => {
+  test.skip(
+    process.env.CMS_PILOT === "1",
+    "Benötigt die vollständige Startseite.",
+  );
+  const [name, password] = adminCredentials();
+  await signIn(page, name, password);
+  await page.getByRole("button", { name: "Seiten", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Projektarchiv und Filmstudie", exact: true })
+    .click();
+  const groups = page.getByRole("navigation", { name: "Abschnitte im Editor" });
+  await expect(groups.getByRole("link")).toHaveCount(3);
+  await page.locator("#cms-filmstudie summary").first().click();
+  const title = page
+    .locator("#cms-filmstudie")
+    .getByRole("textbox", { name: "Titel", exact: true })
+    .first();
+  const original = await title.inputValue();
+  const token = "Filmstudie QA " + suffix();
+  const visitor = await browser.newContext();
+  try {
+    await title.fill(token);
+    await page.getByRole("button", { name: "Vorschau öffnen" }).click();
+    await expect(page).toHaveURL(origin + "/#projekte");
+    await expect(
+      page
+        .locator("#unterschied")
+        .getByRole("link", { name: new RegExp(token) }),
+    ).toHaveCount(1);
+    const publicPage = await visitor.newPage();
+    await publicPage.goto(origin);
+    await expect(publicPage.locator("#unterschied")).not.toContainText(token);
+    await page
+      .getByRole("button", { name: "Entwurfsvorschau beenden" })
+      .click();
+  } finally {
+    await visitor.close();
+    await page.goto("/redaktion/?eintrag=pages%2Fhome");
+    await page.locator("#cms-filmstudie summary").first().click();
+    await title.fill(original);
+    await page.getByRole("button", { name: "Entwurf speichern" }).click();
+    await expect(page.getByRole("status")).toContainText("Entwurf gespeichert");
+  }
+});
 
 test("Projekt im CMS mit Medien, Vorschau, Veröffentlichung, Konflikt und Entfernung", async ({
   browser,

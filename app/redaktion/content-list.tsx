@@ -7,9 +7,11 @@ import {
   type MediaChoice,
 } from "@/lib/cms/types";
 import { Thumbnail } from "./media-picker";
+import { homepageSections } from "@/lib/cms/homepage-fields";
 
 const pageNames: Record<string, string> = {
-  home: "Startseite",
+  home: "Projektarchiv und Filmstudie",
+  "home-v3": "Startseite",
   archive: "Projektarchiv",
   studio: "Über uns",
   contact: "Kontakt",
@@ -162,7 +164,27 @@ const groups = [
     keys: ["seoTitle", "seoDescription", "slug", "source"],
   },
 ];
-export function fieldGroups(data: Fields) {
+export function fieldGroups(data: Fields, id?: string) {
+  if (id === "home")
+    return [
+      {
+        id: "portfolio",
+        label: "Projektauswahl der Startseite",
+        fields: ["featuredSlugs"],
+      },
+      { id: "filmstudie", label: "Filmstudie", fields: ["walkthrough"] },
+      {
+        id: "archiv",
+        label: "Kundenleiste im Projektarchiv",
+        fields: ["partnersImage", "partnersAlt"],
+      },
+    ];
+  if (id === "home-v3")
+    return homepageSections.map(([key, label]) => ({
+      id: key,
+      label,
+      fields: [key],
+    }));
   const keys = Object.keys(data).filter((k) => k !== "reviewStatus");
   return groups
     .map((g, i) => ({

@@ -158,16 +158,18 @@ export function InquiryLink({
   );
 }
 export function ContactBand({
+  id,
   contact,
   lead,
   accent,
 }: {
+  id?: string;
   contact: { href: string; label: string };
   lead: string;
   accent: string;
 }) {
   return (
-    <section className="contact-band">
+    <section id={id} className="contact-band">
       <div className="wrap contact-inside">
         <div>
           <p className="eyebrow">

@@ -1,6 +1,39 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
+test("the two review tracks move in opposite directions and can be paused to read all reviews", async ({ page }) => {
+  await page.goto("/#google-bewertungen");
+  const section = page.locator("#google-bewertungen");
+  await expect(section.getByRole("heading", { level: 2 })).toHaveText(/Wir loben uns nicht selbst/);
+  await expect(section.getByRole("link", { name: "Rezensionen auf Google lesen" })).toHaveAttribute("href", /google\.com\/maps/);
+  const tracks = section.locator(".review-track");
+  await expect(tracks).toHaveCount(2);
+  await expect(tracks.first()).toHaveCSS("animation-direction", "normal");
+  await expect(tracks.last()).toHaveCSS("animation-direction", "reverse");
+  await expect(tracks.first()).toHaveCSS("animation-iteration-count", "infinite");
+  await expect(tracks.first().locator("figure").first()).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  const pause = section.getByRole("checkbox", { name: "Animation pausieren" });
+  await pause.focus();
+  await page.keyboard.press("Space");
+  await expect(tracks.first()).toHaveCSS("animation-play-state", "paused");
+  await expect(section.getByRole("checkbox", { name: "Animation fortsetzen" })).toBeChecked();
+  await page.keyboard.press("Space");
+  await expect(tracks.last()).toHaveCSS("animation-play-state", "running");
+  const toggle = section.locator("summary");
+  await expect(toggle).toHaveAccessibleName("Alle 18 Bewertungen anzeigen");
+  await toggle.focus();
+  await page.keyboard.press("Enter");
+  await expect(section.getByRole("figure")).toHaveCount(18);
+  await expect(section.getByRole("img", { name: "5 von 5 Sternen" })).toHaveCount(18);
+  await expect(tracks.last()).toHaveCSS("animation-play-state", "paused");
+  await expect(toggle).toHaveAccessibleName("Weniger Bewertungen anzeigen");
+  await toggle.click();
+  await expect(section.getByRole("figure")).toHaveCount(0);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(tracks.first()).toHaveCSS("animation-name", "none");
+  await expect(pause).toBeHidden();
+});
+
 test("skip link and direct desktop service links work with the keyboard", async ({ page }) => {
   await page.goto("/");
   await page.keyboard.press("Tab");
@@ -133,7 +166,7 @@ test("Raman hero opens the studio film and restores keyboard focus", async ({ pa
   await page.goto("/", { waitUntil: "networkidle" });
   expect(requestedFilms).toEqual([]);
   const title = page.getByRole("heading", { level: 1 });
-  await expect(title).toHaveAccessibleName(/Jede Geschichte ist einzigartig/i);
+  await expect(title).toHaveAccessibleName(/Ihre Konkurrenz ist nur einen Klick entfernt/i);
   const hero = title.locator("xpath=ancestor::section[1]");
   const cover = hero.getByRole("img").first();
   await expect(cover).toBeVisible();
@@ -271,38 +304,22 @@ test("contact form marks invalid fields and keeps correctable inputs", async ({ 
   await expect(name).toHaveValue("QA Muster");
 });
 
-test("three studio frames advance and reverse with desktop scroll", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/");
-  const sequence = page.locator(".walk-sequence");
-  await expect(sequence).toHaveAttribute("data-enhanced", "");
-  const chapters = sequence.locator("figure");
-  await expect(chapters).toHaveCount(3);
-  for (const index of [0, 1, 2, 1, 0]) {
-    const chapter = chapters.nth(index);
-    await chapter.locator("figcaption").evaluate((element) => {
-      window.scrollTo({ top: scrollY + element.getBoundingClientRect().top - 100, behavior: "instant" });
-    });
-    await expect(chapter).toHaveAttribute("data-current", "");
-    await expect(sequence.locator("figure[data-current]")).toHaveCount(1);
-    await expect(chapter.locator(".walk-frame")).toHaveCSS("opacity", "1");
-  }
-  await expect(page.getByRole("link", { name: "Zum ganzen Film" })).toHaveAttribute("href", "/projekte/kamerastudie/");
-});
-
 for (const mode of ["mobile", "reduced"] as const) {
-  test(`walkthrough keeps each caption and image in normal flow · ${mode}`, async ({ page }) => {
+  test(`comparison remains readable and operates from the keyboard · ${mode}`, async ({ page }) => {
     if (mode === "mobile") await page.setViewportSize({ width: 390, height: 844 });
     await page.emulateMedia({ reducedMotion: mode === "reduced" ? "reduce" : "no-preference" });
-    await page.goto("/");
-    const sequence = page.locator(".walk-sequence");
-    await expect(sequence).not.toHaveAttribute("data-enhanced", "");
-    await expect(sequence.locator("figcaption")).toHaveCount(3);
-    for (const figure of await sequence.locator("figure").all()) {
-      await figure.scrollIntoViewIfNeeded();
-      await expect(figure.locator("figcaption h3")).toBeVisible();
-      await expect(figure.locator(".walk-frame")).toHaveCSS("opacity", "1");
-      expect(await figure.locator(".walk-frame").evaluate((node) => getComputedStyle(node).position)).not.toBe("sticky");
-    }
+    await page.goto("/#vergleich");
+    const comparison = page.locator("#vergleich");
+    await expect(comparison.locator(".v3-legend li")).toHaveCount(2);
+    const images = comparison.locator(".v3-ring img");
+    await expect(images).toHaveCount(2);
+    for (const image of await images.all()) await expect(image).toHaveAttribute("alt", /.+/);
+    const control = comparison.getByRole("slider", { name: "Bildaufteilung des Ringvergleichs" });
+    await control.focus();
+    await page.keyboard.press("End");
+    await expect(control).toHaveValue("82");
+    await page.keyboard.press("Home");
+    await expect(control).toHaveValue("18");
+    await expect(comparison.locator(".v3-ring-stage")).toHaveCSS("--split", "18%");
   });
 }

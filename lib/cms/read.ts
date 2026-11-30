@@ -1,13 +1,18 @@
 import { cache } from "react";
 import { cookies } from "next/headers";
 import { customerDemo } from "../demo";
+import { validDemoPreview } from "./demo-access";
 import { seedDocuments } from "./seed";
 import type { Collection } from "./types";
 
 export const previewSelection = cache(async () => {
-  const selected = (await cookies()).get("pr_cms_preview")?.value;
+  const jar = await cookies();
+  const selected = jar.get("pr_cms_preview")?.value;
   if (!selected) return undefined;
-  if (customerDemo) return selected;
+  if (customerDemo)
+    return validDemoPreview(selected, jar.get("pr_demo_preview_proof")?.value)
+      ? selected
+      : undefined;
   const { currentUser } = await import("./auth");
   return selected && (await currentUser()) ? selected : undefined;
 });

@@ -2,15 +2,20 @@ import type { Project } from "@/content/projects";
 import { Arrow, Frame } from "@/components/ui";
 import Link from "@/components/site-link";
 import "@/app/project-card.css";
+import type { ReactNode } from "react";
 
 export function ProjectCard({
   project,
   index,
   placement,
+  children,
+  formatLabel,
 }: {
   project: Project;
   index: number;
   placement: "home" | "archive";
+  children?: ReactNode;
+  formatLabel?: string;
 }) {
   const home = placement === "home";
   const Heading = home ? "h3" : "h2";
@@ -37,9 +42,9 @@ export function ProjectCard({
             src={photo.src}
             alt={photo.alt}
             sizes={
-              portrait
-                ? "(max-width: 700px) 74vw, 34vw"
-                : "(min-width: 768px) 58vw, 94vw"
+              home
+                ? "(max-width: 767px) 86vw, (prefers-reduced-motion: reduce) 45vw, (min-height: 560px) min(44vw, 50svh), 45vw"
+                : "94vw"
             }
             priority={!home && index === 0}
           />
@@ -53,9 +58,9 @@ export function ProjectCard({
         <div className="archive-card-caption">
           <Heading>{project.title}</Heading>
           <span className="archive-card-format">
-            {project.concept
+            {formatLabel ?? (project.concept
               ? `Konzeptprojekt · ${project.kind}`
-              : project.kind}
+              : project.kind)}
           </span>
         </div>
         <p className="archive-card-credit">
@@ -63,6 +68,7 @@ export function ProjectCard({
           {project.attribution}
         </p>
       </Link>
+      {children}
     </article>
   );
 }

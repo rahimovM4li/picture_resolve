@@ -13,6 +13,7 @@ import {
   type FormEvent,
   type ReactNode,
 } from "react";
+import type { HomeV3 } from "@/content/home-v3";
 import { inquiryCopy } from "@/content/inquiry";
 import {
   readInquiry,
@@ -135,10 +136,12 @@ export function InquiryForm({
   demo = false,
   submitLabel,
   privacyText,
+  homepage,
 }: {
   submitLabel: string;
   demo?: boolean;
   privacyText: string;
+  homepage?: HomeV3["contact"];
 }) {
   const ready = useSyncExternalStore(subscribe, inBrowser, onServer);
   const formRef = useRef<HTMLFormElement>(null);
@@ -175,7 +178,7 @@ export function InquiryForm({
     event.preventDefault();
     if (busy.current) return;
     const values = readInquiry(event.currentTarget);
-    const found = validateInquiry(values);
+    const found = validateInquiry(values, homepage ? "homepage" : "contact");
     setProblem("");
     if (Object.keys(found).length) {
       applyErrors(found);
@@ -192,7 +195,7 @@ export function InquiryForm({
       const response = await fetch("/api/inquiry/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...values, id: requestId.current, website }),
+        body: JSON.stringify({ ...values, id: requestId.current, website, form: homepage ? "homepage" : "contact" }),
       });
       const result = (await response.json()) as InquiryResponse;
       if (result.status === "invalid") applyErrors(result.errors);
@@ -216,7 +219,7 @@ export function InquiryForm({
     if (
       key &&
       errors[key] &&
-      !validateInquiry(readInquiry(event.currentTarget))[key]
+      !validateInquiry(readInquiry(event.currentTarget), homepage ? "homepage" : "contact")[key]
     ) {
       setErrors((current) => ({ ...current, [key]: undefined }));
     }
@@ -226,6 +229,8 @@ export function InquiryForm({
     <>
       <form
         ref={formRef}
+        id={homepage ? "anfrage-formular" : undefined}
+        tabIndex={homepage ? -1 : undefined}
         className="inquiry-form"
         hidden={accepted}
         onSubmit={handleSubmit}
@@ -240,11 +245,24 @@ export function InquiryForm({
             Diese Zeile freilassen
             <input name="website" tabIndex={-1} autoComplete="off" />
           </label>
-          <Suspense fallback={<ServiceChoices error={errors.service} />}>
-            <PrefilledServiceChoices error={errors.service} />
-          </Suspense>
+          {homepage ? (
+            <Choices
+              name="service"
+              legend={homepage.serviceLabel}
+              initial="imagefilme"
+              options={[
+                { value: "imagefilme", label: homepage.imagefilmLabel },
+                { value: "recruitingfilme", label: homepage.recruitingfilmLabel },
+              ]}
+              error={errors.service}
+            />
+          ) : (
+            <Suspense fallback={<ServiceChoices error={errors.service} />}>
+              <PrefilledServiceChoices error={errors.service} />
+            </Suspense>
+          )}
           <div className="inquiry-grid">
-            <Field name="name" label="Name" error={errors.name}>
+            <Field name="name" label={homepage?.nameLabel ?? "Name"} error={errors.name}>
               <input
                 {...control("name")}
                 autoComplete="name"
@@ -254,52 +272,52 @@ export function InquiryForm({
             </Field>
             <Field
               name="company"
-              label="Unternehmen (optional)"
+              label={homepage?.companyLabel ?? "Unternehmen (optional)"}
               error={errors.company}
             >
               <input
-                {...control("company", false)}
+                {...control("company", Boolean(homepage))}
                 autoComplete="organization"
                 placeholder="Unternehmen"
                 maxLength={200}
               />
             </Field>
-            <Field name="email" label="E-Mail" error={errors.email}>
+            <Field name="email" label={homepage?.emailLabel ?? "E-Mail"} error={errors.email}>
               <input
                 {...control("email")}
                 type="email"
                 autoComplete="email"
-                placeholder="E-Mail"
+                placeholder={homepage ? "name@firma.de" : "E-Mail"}
                 maxLength={254}
               />
             </Field>
-            <Field name="phone" label="Telefon (optional)" error={errors.phone}>
+            <Field name="phone" label={homepage?.phoneLabel ?? "Telefon (optional)"} error={errors.phone}>
               <input
                 {...control("phone", false)}
                 type="tel"
                 autoComplete="tel"
-                placeholder="Telefon (optional)"
+                placeholder={homepage ? undefined : "Telefon (optional)"}
                 maxLength={60}
               />
             </Field>
           </div>
           <Choices
             name="budget"
-            legend="Budgetrahmen"
+            legend={homepage?.budgetLabel ?? "Budgetrahmen"}
             options={[...budgets, { label: "Noch offen", value: "" }]}
             initial=""
             error={errors.budget}
           />
           <Field
             name="description"
-            label="Projektbeschreibung"
+            label={homepage?.goalLabel ?? "Projektbeschreibung"}
             error={errors.description}
           >
             <textarea
               {...control("description")}
               rows={4}
               maxLength={5000}
-              placeholder="Worum geht es in Ihrem Film?"
+              placeholder={homepage ? "Was möchten Sie erreichen?" : "Worum geht es in Ihrem Film?"}
             />
           </Field>
           <div className="inquiry-before-submit">

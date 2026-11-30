@@ -49,18 +49,22 @@ export function parseInquiry(data: Record<string, unknown>): Inquiry {
   };
 }
 
-export function validateInquiry(values: Inquiry): InquiryErrors {
+export function validateInquiry(values: Inquiry, form: "contact" | "homepage" = "contact"): InquiryErrors {
   const errors: InquiryErrors = {};
   if (!values.name || values.name.length > 150 || /[\r\n]/.test(values.name))
     errors.name = "Bitte geben Sie Ihren Namen an (maximal 150 Zeichen).";
   // A single mailbox also keeps lists or display names out of Reply-To.
   if (!isMailbox(values.email))
     errors.email = "Bitte geben Sie eine gültige E-Mail-Adresse an.";
-  if (values.company.length > 200 || /[\r\n]/.test(values.company))
+  if (form === "homepage" && !values.company)
+    errors.company = "Bitte geben Sie Ihre Firma an.";
+  else if (values.company.length > 200 || /[\r\n]/.test(values.company))
     errors.company = "Bitte kürzen Sie den Unternehmensnamen auf 200 Zeichen.";
   if (values.phone && !/^[\d\s+()./-]{3,60}$/.test(values.phone))
     errors.phone = "Bitte prüfen Sie die Telefonnummer.";
-  if (!inquiryCopy.services.some((option) => option.value === values.service))
+  if (form === "homepage"
+    ? !["imagefilme", "recruitingfilme"].includes(values.service)
+    : !inquiryCopy.services.some((option) => option.value === values.service))
     errors.service = "Bitte wählen Sie eine Leistung aus.";
   if (!values.description || values.description.length > 5000)
     errors.description =

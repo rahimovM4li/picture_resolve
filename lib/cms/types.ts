@@ -72,7 +72,8 @@ export function previewPath(collection: Collection, id: string, data: Fields) {
   return (
     (
       {
-        home: "/",
+        home: "/#projekte",
+        "home-v3": "/",
         archive: "/projekte/",
         studio: "/ueber-uns/",
         contact: "/kontakt/",

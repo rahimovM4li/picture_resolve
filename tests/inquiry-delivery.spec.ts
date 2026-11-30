@@ -229,3 +229,29 @@ for (const [service, label, width] of [
     },
   );
 }
+
+test("Startseiten-Anfrage mit Firma und Projektziel erreicht das lokale Testpostfach", async ({ page, baseURL }) => {
+  test.skip(!process.env.QA_MAILPIT_URL || !baseURL || !local(baseURL) || !local(mailbox),
+    "Ein lokaler Server und ein ausdrücklich konfiguriertes Testpostfach sind erforderlich.");
+  const input = synthetic();
+  await page.goto("/");
+  const form = page.locator("#anfrage-formular");
+  const submit = form.getByRole("button", { name: "Jetzt unverbindlich Projekt anfragen" });
+  test.skip(await form.getByRole("button", { name: "Testanfrage prüfen" }).count() > 0,
+    "Die Kundendemo verwendet den versandfreien Prüfmodus.");
+  await form.getByLabel("Name", { exact: true }).fill(input.name);
+  await form.getByLabel("Firma", { exact: true }).fill("QA Musterfirma");
+  await form.getByLabel("E-Mail", { exact: true }).fill(input.email);
+  await form.getByLabel("Projektziel", { exact: true }).fill(input.description);
+  await form.getByRole("checkbox").check();
+  const response = page.waitForResponse((response) =>
+    response.request().method() === "POST" && response.url().endsWith("/api/inquiry/"));
+  await submit.click();
+  const sent = await response;
+  expect(await sent.json()).toEqual({ status: "accepted" });
+  await expect(page.getByRole("heading", { name: "Ihre Anfrage wurde gesendet." })).toBeFocused();
+  const id = sent.request().postDataJSON().id;
+  const receipt = await received(id, input.email, input.description);
+  const message = await (await fetch(mailbox + "/api/v1/message/" + receipt)).json();
+  expect(message.Text).toContain("Unternehmen: QA Musterfirma");
+});

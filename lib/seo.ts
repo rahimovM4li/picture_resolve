@@ -4,6 +4,7 @@ import { customerDemo } from "./demo";
 export const origin = new URL(process.env.SITE_URL || "https://pictureresolve.com");
 export const indexable =
   !customerDemo &&
+  process.env.VERCEL_ENV !== "preview" &&
   process.env.ENABLE_INDEXING === "true" &&
   origin.protocol === "https:" &&
   origin.host === "pictureresolve.com";

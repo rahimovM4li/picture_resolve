@@ -2,10 +2,24 @@
 
 import { useEffect } from "react";
 import type { gsap as Gsap } from "gsap";
+import type Lenis from "lenis";
+
+let pageScroller: Lenis | undefined;
+
+export function scrollToPagePosition(top: number) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    window.scrollTo({ top, behavior: "instant" });
+  } else if (pageScroller) {
+    pageScroller.scrollTo(top);
+  } else {
+    window.scrollTo({ top, behavior: "smooth" });
+  }
+}
 
 const clips = "[data-cine-clip],[data-clip]";
 const reveals = "[data-cine-reveal],[data-reveal]";
 const lines = "[data-cine-line]";
+const titles = ".cine-title:not([data-home-entrances] .cine-title)";
 const easeOut = "cubic-bezier(.16,1,.3,1)";
 const easeInOut = "cubic-bezier(.87,0,.13,1)";
 
@@ -65,7 +79,7 @@ function touchEntrances() {
     { rootMargin: "0px 0px 64px" },
   );
   document
-    .querySelectorAll(`.cine-title,${reveals},${clips},${lines}`)
+    .querySelectorAll(`${titles},${reveals},${clips},${lines}`)
     .forEach((element) => {
       if (element.getBoundingClientRect().top >= innerHeight)
         observer.observe(element);
@@ -118,7 +132,7 @@ function followPointer(gsap: typeof Gsap) {
 }
 
 function desktopScenes(gsap: typeof Gsap) {
-  document.querySelectorAll<HTMLElement>(".cine-title").forEach((title) => {
+  document.querySelectorAll<HTMLElement>(titles).forEach((title) => {
     const inHero = title.tagName === "H1";
     gsap.from(title.querySelectorAll(".cine-glyph"), {
       yPercent: 110,
@@ -293,6 +307,7 @@ export function ScrollMotion() {
         prevent: (node) =>
           node.matches("dialog,textarea,select,[data-lenis-prevent]"),
       });
+      pageScroller = smooth;
       const tick = (time: number) => smooth.raf(time * 1000);
       smooth.on("scroll", ScrollTrigger.update);
       gsap.ticker.add(tick);
@@ -300,6 +315,7 @@ export function ScrollMotion() {
         if (run === generation) ScrollTrigger.refresh();
       });
       teardown = () => {
+        if (pageScroller === smooth) pageScroller = undefined;
         unbind?.();
         gsap.ticker.remove(tick);
         smooth.destroy();

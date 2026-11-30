@@ -13,6 +13,9 @@
     grid-template-columns: minmax(0, 1fr);
     row-gap: var(--project-gap);
   }
+  .project-timeline.home-film-grid {
+    --project-neon: var(--red);
+  }
   .project-timeline > article {
     position: relative;
     counter-increment: project-stop;
@@ -58,6 +61,13 @@
     background: #200f13;
     color: #ffbfc0;
   }
+  .home-film-grid > article::after {
+    border-color: var(--red);
+  }
+  .home-film-grid > article[data-current-stop]::after {
+    background: #1c1715;
+    color: #f2f0e9;
+  }
   .project-timeline .archive-card-number {
     display: none;
   }
@@ -84,6 +94,15 @@
       linear-gradient(to top, #ff9d91, #ff3945 35%, transparent) center bottom / 3px 52px no-repeat,
       linear-gradient(#e74a52, #e74a52) center / 1px 100% no-repeat;
   }
+  .home-film-grid .project-thread > span {
+    background:
+      linear-gradient(var(--red), var(--red)) center / 1px 100% no-repeat;
+  }
+  [data-thread-glow] .home-film-grid .project-thread > span {
+    background:
+      radial-gradient(ellipse at center, var(--red), transparent 70%) center bottom / 12px 14px no-repeat,
+      linear-gradient(var(--red), var(--red)) center / 1px 100% no-repeat;
+  }
   .project-timeline .archive-card {
     transition: transform 600ms var(--ease), opacity 600ms var(--ease);
   }
@@ -107,7 +126,13 @@
   .project-timeline > [data-current-stop]::after {
     animation: project-stop-light 950ms ease-out;
   }
-  .project-timeline > [data-project-entry="revealed"] :is(.home-film-image, .reference-project-image)::before {
+  .home-film-grid > [data-current-stop]::after {
+    animation: none;
+  }
+  [data-thread-glow] .home-film-grid > [data-current-stop]::after {
+    box-shadow: 0 0 11px color-mix(in srgb, var(--red) 60%, transparent);
+  }
+  .project-timeline > [data-project-entry="revealed"] .reference-project-image::before {
     content: "";
     position: absolute;
     z-index: 1;

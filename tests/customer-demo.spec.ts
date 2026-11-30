@@ -8,8 +8,15 @@ test.skip(
   "Benötigt eine separate Kundendemo und ihren Vorschauzugang.",
 );
 
-test("Besucher öffnen Seiten und Bilder ohne Anmeldung, Redaktionszugriffe verlangen Zugangsdaten", async ({ request }) => {
-  for (const path of ["/", "/projekte/", "/kontakt/", "/assets/projects/hopp-portraet.webp"]) {
+test("Besucher öffnen Seiten und Bilder ohne Anmeldung, Redaktionszugriffe verlangen Zugangsdaten", async ({
+  request,
+}) => {
+  for (const path of [
+    "/",
+    "/projekte/",
+    "/kontakt/",
+    "/assets/projects/hopp-portraet.webp",
+  ]) {
     const response = await request.get(path);
     expect(response.status()).toBe(200);
     expect(response.headers()["www-authenticate"]).toBeUndefined();
@@ -42,16 +49,15 @@ test("Kunde kann Titel und Bild privat entwerfen, ansehen, veröffentlichen und 
     const page = await customer.newPage();
     const published = await customer.newPage();
     const independent = await observer.newPage();
-    const response = await page.goto("/redaktion/?eintrag=pages%2Fhome");
+    const response = await page.goto("/redaktion/?eintrag=pages%2Fhome-v3");
     expect(response?.status()).toBe(200);
     expect(response?.headers()["x-robots-tag"]).toContain("noindex");
     const title = "Kundenprobe " + Date.now();
     const heading = page
-      .getByRole("group", { name: "Hauptüberschrift", exact: true })
-      .getByRole("textbox")
-      .first();
+      .locator("#cms-hero")
+      .getByRole("textbox", { name: "Hauptüberschrift", exact: true });
     await heading.fill(title);
-    const picker = page.locator("#cms-medien > .cms-picker").first();
+    const picker = page.locator("#cms-hero .cms-picker").first();
     await picker.getByRole("button", { name: "Bild wechseln" }).click();
     const dialog = picker.getByRole("dialog");
     await dialog.getByRole("button", { name: "Datei hochladen" }).click();
@@ -97,10 +103,7 @@ test("Kunde kann Titel und Bild privat entwerfen, ansehen, veröffentlichen und 
       )
       .toBe(true);
     const src = await image.evaluate((img: HTMLImageElement) => img.currentSrc);
-    expect(src).toContain("/portrait-");
-    await expect(published.locator("h1 .cine-glyph").first()).toHaveText(
-      "Kundenprobe",
-    );
+    expect(src).toContain("/medien/");
     await independent.goto("/");
     await expect(independent.locator("h1")).not.toContainText(title);
     expect((await independent.request.get(src)).status()).toBe(404);

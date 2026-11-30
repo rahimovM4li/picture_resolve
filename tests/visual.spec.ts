@@ -18,15 +18,14 @@ for (const viewport of screens) {
       await document.fonts.ready;
       await Promise.all([...document.images].filter((image) => image.loading !== "lazy").map((image) => image.decode().catch(() => undefined)));
     });
-    await expect(page).toHaveScreenshot(`home-${viewport.width}.png`, { animations: "disabled", maxDiffPixelRatio: 0.015 });
-    const photos = page.locator(".home-film-image");
-    const wide = (await photos.nth(0).boundingBox())!;
-    const portrait = (await photos.nth(1).boundingBox())!;
-    expect(wide.width).toBeGreaterThan(wide.height);
-    expect(portrait.height).toBeGreaterThan(portrait.width);
-    expect(portrait.width).toBeLessThan(wide.width);
-    if (viewport.width <= 700) expect(portrait.y).toBeGreaterThan(wide.y + wide.height);
-    else expect(portrait.x).toBeGreaterThan(wide.x + wide.width);
+    await expect(page).toHaveScreenshot(`home-v3-${viewport.width}.png`, { animations: "disabled", maxDiffPixelRatio: 0.015 });
+    const panels = page.locator(".v3-ring-panel");
+    await expect(panels).toHaveCount(2);
+    const left = (await panels.first().boundingBox())!;
+    const right = (await panels.last().boundingBox())!;
+    expect(Math.abs(left.y - right.y)).toBeLessThan(1);
+    expect(right.x).toBeGreaterThan(left.x);
+    expect(left.width).toBeGreaterThan(100);
   });
 }
 

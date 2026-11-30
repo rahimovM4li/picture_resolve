@@ -3,6 +3,7 @@ import type { Fields, Value, MediaChoice } from "@/lib/cms/types";
 import { MediaPicker } from "./media-picker";
 
 import { fieldLabel } from "@/lib/cms/field-labels";
+import { fixedHomepageLists } from "@/lib/cms/homepage-fields";
 const isObject = (v: Value | undefined): v is Fields =>
   Boolean(v) && typeof v === "object" && !Array.isArray(v);
 function empty(value: Value): Value {
@@ -46,9 +47,27 @@ export function Field({
     values: ["Wert", "Beschreibung"],
   };
   const parent = path.split(".").at(-2) ?? "";
-  const name = displayName ?? fieldLabel(field);
+  const homepage = path.startsWith("home-v3.");
+  const homepageLabels: Record<string, string> = {
+    "home-v3.services": "Leistungen",
+    "home-v3.contact": "Anfragebereich",
+    "home-v3.person.processHeading": "Überschrift des Ablaufs",
+  };
+  const name =
+    displayName ??
+    homepageLabels[path] ??
+    (homepage && field === "concept"
+      ? "Filmkonzept"
+      : homepage && field === "cta"
+        ? "Schaltfläche"
+        : homepage && field === "slug"
+          ? path.includes(".projects.")
+            ? "Projekt auswählen"
+            : "Leistung auswählen"
+          : fieldLabel(field));
   if (
     fold &&
+    !homepage &&
     path.split(".").length === 2 &&
     [
       "steps",
@@ -93,6 +112,7 @@ export function Field({
   if (Array.isArray(value)) {
     const samples = Array.isArray(sample) ? sample : [];
     const fixed =
+      (homepage && path.slice(8) in fixedHomepageLists) ||
       ["headline", "title"].includes(field) ||
       (/^\d+$/.test(field) &&
         Array.isArray(sample) &&
@@ -165,6 +185,9 @@ export function Field({
         {!fixed && (
           <button
             type="button"
+            disabled={
+              path === "home-v3.investment.statistics" && value.length >= 2
+            }
             onClick={() => onChange([...value, empty(samples[0] ?? "")])}
           >
             {name} ergänzen
@@ -177,7 +200,7 @@ export function Field({
     return (
       <fieldset>
         <legend>{name}</legend>
-        {Object.entries(value).map(([key, child]) => (
+        {Object.entries(value).filter(([key]) => path !== "home-v3.hero" || key !== "secondary").map(([key, child]) => (
           <Field
             key={key}
             field={key}
@@ -191,7 +214,7 @@ export function Field({
               if (
                 selected &&
                 "alt" in value &&
-                (key === "image" || key === "src")
+                ["image", "src", "portrait", "poster"].includes(key)
               )
                 copy.alt = selected.alt;
               onChange(copy);
@@ -219,9 +242,11 @@ export function Field({
         ? ["pending", "approved"]
         : field === "showreelSlug" ||
             field === "projectSlug" ||
-            path.includes("featuredSlugs.")
+            path.includes("featuredSlugs.") ||
+            (field === "slug" && path.includes("home-v3.projects.featured."))
           ? projects.map((p) => p.slug)
-          : path.includes("serviceSlugs.") ||
+          : (field === "slug" && path.includes("home-v3.services.cards.")) ||
+              path.includes("serviceSlugs.") ||
               (path.includes(".services.") && /^\d+$/.test(field))
             ? services.map((s) => s.slug)
             : undefined;
@@ -265,7 +290,7 @@ export function Field({
       </label>
     );
   const isMedia =
-    /^(image|src|poster|logo|compactSrc|partnersStill|partnersImage|regionalImage)$/i.test(
+    /^(image|src|portrait|video|poster|logo|compactSrc|partnersStill|partnersImage|regionalImage)$/i.test(
       field,
     );
   const long =
@@ -280,7 +305,9 @@ export function Field({
         name={name}
         media={media}
         kind={
-          path.includes(".video.") && field !== "poster" ? "video" : "image"
+          field === "video" || (path.includes(".video.") && field !== "poster")
+            ? "video"
+            : "image"
         }
         value={String(value)}
         onChange={onChange}

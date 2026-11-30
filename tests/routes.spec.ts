@@ -15,29 +15,27 @@ const routes = [
 ];
 
 test("curated home selection and complete archive link to published projects", async ({ page }) => {
-  const presentations: { path:string;title:string | undefined;image:string | null }[][] = [];
-  for (const route of ["/", "/projekte/"]) {
-    await page.goto(route);
-    const cards = page.locator("main a.archive-card");
-    const expected = route === "/" ? [0,1,5,6,7].map(i => projectPaths[i]) : projectPaths;
-    await expect(cards).toHaveCount(expected.length);
-    const entries = await cards.evaluateAll((links) => links.map((link) => ({
-      path: new URL((link as HTMLAnchorElement).href).pathname.replace(/\/$/, ""),
-      title: link.querySelector("h2,h3")!.textContent?.trim(),
-      image: link.querySelector("img")!.getAttribute("src"),
-    })));
-    expect(entries.map((entry) => entry.path)).toEqual(expected);
-    expect(new Set(entries.map((entry) => entry.image)).size).toBe(expected.length);
-    for (const [index, entry] of entries.entries()) {
-      await expect(cards.nth(index)).toHaveAccessibleName(new RegExp(entry.title!));
-    }
-    presentations.push(entries);
-  }
-  expect(presentations[0].every(entry => presentations[1].some(archived => archived.path === entry.path && archived.title === entry.title))).toBe(true);
+  await page.goto("/");
+  const homeLinks = page.locator("#projekte .project-showcase-caption a");
+  await expect(homeLinks).toHaveCount(4);
+  const homePaths = await homeLinks.evaluateAll(links => links.map(link =>
+    new URL((link as HTMLAnchorElement).href).pathname.replace(/\/$/, ""),
+  ));
+  expect(homePaths).toEqual([0, 1, 5, 6].map(index => projectPaths[index]));
+  await page.goto("/projekte/");
+  const archive = page.locator("main a.archive-card");
+  await expect(archive).toHaveCount(projectPaths.length);
+  const presentations = await archive.evaluateAll(links => links.map(link => ({
+    path: new URL((link as HTMLAnchorElement).href).pathname.replace(/\/$/, ""),
+    title: link.querySelector("h2")!.textContent?.trim(),
+    image: link.querySelector("img")!.getAttribute("src"),
+  })));
+  expect(presentations.map(entry => entry.path)).toEqual(projectPaths);
+  expect(new Set(presentations.map(entry => entry.image)).size).toBe(projectPaths.length);
   await page.locator(".archive-card").first().click();
   for (const [index, path] of projectPaths.entries()) {
     await expect(page).toHaveURL(new RegExp(path + "/?$"));
-    await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName(presentations[1][index].title + ".");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName(presentations[index].title + ".");
     const next = page.locator(".case-next a");
     await expect(next).toHaveAttribute("href", projectPaths[(index + 1) % projectPaths.length] + "/");
     await expect(page.locator(".case-back")).toHaveAttribute("href", "/projekte/");
@@ -192,7 +190,7 @@ test("server rendering, distinct metadata and preview indexing", async ({ browse
       await page.goto(route);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       if (route === "/") {
-        await expect(page.getByRole("heading", { name: /Jede Geschichte ist einzigartig/i })).toBeVisible();
+        await expect(page.getByRole("heading", { name: /Ihre Konkurrenz ist nur einen Klick entfernt/i })).toBeVisible();
         const filmFallback = page.getByRole("link", { name: "Zum Film", exact: true });
         await expect(filmFallback).toBeVisible();
         await expect(filmFallback).toHaveAttribute("href", "/projekte/kamerastudie/");

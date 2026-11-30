@@ -1,0 +1,195 @@
+.project-showcase.proof-projects {
+  padding-block: clamp(52px, 7vw, 126px);
+  background: #141412;
+  color: #f3f0e9;
+}
+.project-showcase > .wrap:first-child {
+  width: min(calc(100% - 2 * clamp(12px, 2.4vw, 48px)), 1760px);
+}
+
+.project-showcase-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  align-items: end;
+  gap: clamp(18px, 6vw, 115px);
+  margin-bottom: clamp(22px, 4vw, 52px);
+}
+.project-showcase-heading .home-heading {
+  margin: 0;
+}
+.project-showcase-heading .cine-title {
+  font-size: clamp(42px, 6vw, 108px);
+  text-wrap: balance;
+}
+.project-showcase-heading .cine-accent {
+  color: var(--editorial-red);
+}
+.project-showcase-heading .home-link {
+  margin-top: 16px;
+}
+
+.project-preview-grid,
+.project-gallery-grid {
+  display: grid;
+  gap: clamp(12px, 1.6vw, 24px);
+}
+.project-preview-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.project-gallery-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: clamp(12px, 1.6vw, 24px);
+}
+.project-showcase-card {
+  min-width: 0;
+}
+.project-preview-frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #0c0c0b;
+}
+.project-preview-frame video,
+.project-still-slide img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.project-preview-frame video {
+  position: absolute;
+  inset: 0;
+}
+.project-stills {
+  position: relative;
+}
+.project-still-track {
+  display: flex;
+  aspect-ratio: 1.5;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.project-still-track::-webkit-scrollbar {
+  display: none;
+}
+.project-still-slide {
+  flex: 0 0 100%;
+  min-width: 0;
+  scroll-snap-align: start;
+}
+.project-still-slide img {
+  object-position: center 45%;
+}
+.project-still-controls {
+  position: absolute;
+  inset: auto 8px 8px auto;
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  border-radius: 28px;
+  background: #10100fd4;
+  color: #fff;
+}
+.project-still-controls [role="status"] {
+  padding-inline: 12px 4px;
+  font: 650 0.76rem/1 var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+.project-media-button,
+.project-showcase-caption > a {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border: 0;
+  padding: 0;
+  color: #fff;
+  border-radius: 50%;
+}
+.project-media-button {
+  background: transparent;
+  cursor: pointer;
+  font: 400 1.55rem/1 var(--sans);
+}
+.project-playback,
+.project-still-pause {
+  position: absolute;
+  right: 8px;
+  background: #10100fd4;
+  font-size: 15px;
+}
+.project-playback {
+  bottom: 8px;
+}
+.project-still-pause {
+  top: 8px;
+}
+.project-showcase-caption {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  min-height: 54px;
+  padding: 8px 0 4px;
+}
+.project-showcase-caption h3 {
+  font: 680 clamp(17px, 1.55vw, 26px)/1.15 var(--display);
+  letter-spacing: -0.035em;
+}
+.project-showcase-caption :is(h3 span, p) {
+  color: #cac7be;
+}
+.project-showcase-caption p {
+  margin-top: 5px;
+  font-size: 0.79rem;
+}
+.project-showcase-caption > a svg {
+  width: 16px;
+}
+.project-showcase :is(button, a, .project-still-track):focus-visible {
+  outline: 2px solid #ffa798;
+  outline-offset: -3px;
+}
+@media (hover: hover) {
+  .project-showcase :is(button, .project-showcase-caption > a):hover {
+    background: #a6322d;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .project-showcase-card[data-v3-entered] .project-preview-frame {
+    animation: project-frame-open 720ms var(--ease);
+  }
+  @keyframes project-frame-open {
+    from {
+      clip-path: inset(8% 0 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .project-still-pause {
+    display: none;
+  }
+}
+@media (max-width: 700px) {
+  .project-showcase.proof-projects {
+    padding-block: 42px;
+  }
+  .project-showcase-heading,
+  .project-preview-grid,
+  .project-gallery-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .project-showcase-heading .home-link {
+    margin-top: 9px;
+  }
+  .project-stills .project-preview-frame {
+    aspect-ratio: 1.65;
+  }
+}
