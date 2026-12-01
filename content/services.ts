@@ -26,8 +26,8 @@ const editorial: Record<ServiceSlug, Omit<ServicePageContent, "slug" | "name">> 
     eyebrow: "Für Unternehmen · Marketing und Vertrieb",
     headline: "Image\nfilme.",
     intro: "Was macht Ihr Produkt besonders? Zeigen Sie Ihren Kunden, wie es entsteht und woran sie die Qualität Ihrer Arbeit erkennen.",
-    image: "/assets/images/interview.webp",
-    alt: "Ein Mann im Licht eines Scheinwerfers bei einer Interviewaufnahme.",
+    image: "/assets/produktion/teller-anrichten.webp",
+    alt: "Ein Koch richtet mit schwarzen Handschuhen eine Schale auf dem Teller an.",
     why: [
       ["Die Kundenfrage", "Welche Entscheidung soll der Film erleichtern? Im Erstgespräch sammeln wir die Fragen, die Ihr Vertrieb im Alltag hört."],
       ["Der Dreh", "Gemeinsam wählen wir einen Arbeitsgang, den wir vom Anfang bis zum Ergebnis verfolgen. Ihr Team gibt uns Einblick in die entscheidenden Handgriffe."],
@@ -59,8 +59,8 @@ const editorial: Record<ServiceSlug, Omit<ServicePageContent, "slug" | "name">> 
     eyebrow: "Für Arbeitgeber · Personal und Ausbildung",
     headline: "Recruiting\nfilme.",
     intro: "Wer arbeitet hier mit mir? Zeigen Sie Bewerbenden eine Schicht mit Ihrem Team und die Aufgaben, die sie in Ihrer offenen Stelle erwarten.",
-    image: "/assets/images/recruiting.webp",
-    alt: "Eine Filmkamera begleitet ein Gespräch am Tisch vor einer Fensterfront.",
+    image: "/assets/produktion/rad-im-reifenlager.webp",
+    alt: "Ein Werkstattmitarbeiter hält ein Rad zwischen zwei hohen Reifenregalen.",
     why: [
       ["Die Stelle", "Wir sprechen mit der Person, die den Job kennt. Was passiert am ersten Tag? Mit wem arbeitet man zusammen? Daraus entwickeln wir den Drehablauf."],
       ["Die Schicht", "Die Kamera begleitet eine typische Aufgabe und die Menschen, die sie gemeinsam lösen. Wir planen die Aufnahmen rund um Ihren Betrieb."],

@@ -69,7 +69,7 @@ export function initStore() {
     initialized &&
     (process.env.CMS_PILOT === "1" ||
       db
-        .prepare("SELECT 1 FROM cms_state WHERE key='home-v3:archive-link'")
+        .prepare("SELECT 1 FROM cms_state WHERE key='home-v3:process-outcome'")
         .get())
   )
     return db;
@@ -123,6 +123,19 @@ export function initStore() {
       db.prepare(
         "INSERT OR IGNORE INTO cms_state(key,value) VALUES('home-v3:archive-link','1')",
       ).run();
+      const outcome = homeV3.person.steps[3];
+      for (const [version, revision] of [["draft", "revision"], ["live", "liveRevision"]]) {
+        db.prepare(`
+          UPDATE docs SET ${version}=json_set(${version},
+            '$.person.steps[3].title', ?,
+            '$.person.steps[3].text', CASE json_extract(${version}, '$.person.steps[3].text')
+              WHEN ? THEN ? ELSE json_extract(${version}, '$.person.steps[3].text') END),
+            ${revision}=${revision}+1
+          WHERE collection='pages' AND id='home-v3'
+            AND json_extract(${version}, '$.person.steps[3].title')='FILM FERTIGSTELLEN'
+        `).run(outcome.title, "Schnitt, Ton, Musik, Farbgestaltung und abgestimmte Freigaben.", outcome.text);
+      }
+      db.prepare("INSERT OR IGNORE INTO cms_state(key,value) VALUES('home-v3:process-outcome','1')").run();
     }
     db.exec("COMMIT");
   } catch (e) {

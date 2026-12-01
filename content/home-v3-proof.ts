@@ -5,7 +5,7 @@ const steps = [
   ["ZIELE VERSTEHEN", "Wen möchten Sie erreichen? Was soll sich durch den Film verbessern?"],
   ["KONZEPT ENTWICKELN", "Botschaft, Inhalte, Drehplanung und mögliche Einsatzbereiche abstimmen."],
   ["FILM PRODUZIEREN", "Menschen, Leistungen und Arbeitsalltag authentisch aufnehmen."],
-  ["FILM FERTIGSTELLEN", "Schnitt, Ton, Musik, Farbgestaltung und abgestimmte Freigaben."],
+  ["KUNDEN GEWINNEN", "Auf Ihrer Website, in Kampagnen und im Vertrieb zeigt Ihr Film, was Sie für Ihre Kunden leisten. So geben Sie Interessierten einen konkreten Anlass, mit Ihnen ins Gespräch zu kommen."],
 ];
 
 export const proofSections = {
@@ -44,12 +44,14 @@ export const proofSections = {
       {
         slug: "imagefilme", label: "IMAGEFILME", headline: "Aus Aufmerksamkeit Vertrauen machen.",
         text: "Ihre potenziellen Kunden haben die Wahl. Geben Sie ihnen Gründe, sich für Ihr Unternehmen zu entscheiden. Ein Imagefilm macht Kompetenz, Menschen und Leistungen sichtbar und schafft Vertrauen, bevor das erste Gespräch stattfindet. Richtig eingesetzt, unterstützt er Website, Vertrieb und Kampagnen bei der Ansprache von Interessenten.",
-        cta: { label: "Imagefilm erstellen lassen", href: "/imagefilm/" }, image: "", alt: "",
+        cta: { label: "Imagefilm erstellen lassen", href: "/imagefilm/" },
+        image: "/assets/produktion/service-am-pass.webp", alt: "Ein angerichteter Teller wartet unter der Wärmelampe am Küchenpass.",
       },
       {
         slug: "recruitingfilme", label: "RECRUITINGFILME", headline: "Passende Menschen ansprechen.",
         text: "Gute Fachkräfte suchen nicht nur eine Stellenbeschreibung. Sie möchten wissen, wie sich die Arbeit bei Ihnen anfühlt. Ein Recruitingfilm zeigt echte Menschen, den Arbeitsalltag und Ihre Unternehmenskultur. So stärken Sie Ihre Arbeitgeberpräsentation und geben passenden Interessierten einen konkreten Grund, sich näher mit Ihren Stellen zu befassen.",
-        cta: { label: "Recruitingfilm erstellen lassen", href: "/recruitingfilm/" }, image: "", alt: "",
+        cta: { label: "Recruitingfilm erstellen lassen", href: "/recruitingfilm/" },
+        image: "/assets/produktion/team-portraet.webp", alt: "Ein lächelnder Mitarbeiter im Arbeitshemd steht mit verschränkten Armen vor hellem Hintergrund.",
       },
     ],
   },

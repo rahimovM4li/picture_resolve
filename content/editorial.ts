@@ -32,9 +32,8 @@ export const homePage = {
   featuredSlugs: [
     "kamerastudie",
     "hopp",
-    "vom-entwurf-zum-einzelstueck",
-    "deine-erste-schicht",
-    "ein-produkt-drei-einstellungen",
+    "am-kuechenpass",
+    "drehtag-in-der-kueche",
   ],
   serviceSlugs: ["imagefilme", "recruitingfilme"],
   manifesto: homeEditorial.manifesto,

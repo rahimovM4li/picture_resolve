@@ -229,12 +229,24 @@ export function Investment({ data }: { data: HomeV3["investment"] }) {
           <div className="v3-data">
             <h3>{data.statTitle}</h3>
             <div className="v3-stat-grid">
-              {stats.map((s, i) => (
-                <div key={i}>
-                  <strong>{s.value}</strong>
-                  <p>{s.text}</p>
-                </div>
-              ))}
+              {stats.map((stat, index) => {
+                const entered = stat.value.trim();
+                const percent = /^\d{1,3}(?:[.,]\d{1,2})?\s*%$/u.test(entered)
+                  ? Number.parseFloat(entered.replace(",", "."))
+                  : NaN;
+                const hasMeter = percent >= 0 && percent <= 100;
+                return (
+                  <div className="v3-stat" key={index}>
+                    <strong data-stat-percent={hasMeter ? percent : undefined}>{stat.value}</strong>
+                    <p>{stat.text}</p>
+                    {hasMeter && (
+                      <div className="v3-stat-meter" aria-hidden="true">
+                        <span style={{ inlineSize: percent + "%" }} />
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
             <MobileReadingDetails label="Quelle und Methodik">
               <p className="v3-source">

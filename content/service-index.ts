@@ -4,13 +4,13 @@ export const serviceIndex = {
     title: "Imagefilme",
     summary:
       "Wer Sie sind, wie Sie arbeiten und was Ihr Unternehmen besonders macht.",
-    image: "/assets/images/interview.webp",
+    image: "/assets/produktion/service-am-pass.webp",
   },
   recruitingfilme: {
     title: "Recruitingfilme",
     summary:
       "Ein Blick in den Arbeitsalltag – aus der Perspektive der Menschen, die ihn gestalten.",
-    image: "/assets/images/recruiting.webp",
+    image: "/assets/produktion/team-portraet.webp",
   },
 } as const;
 

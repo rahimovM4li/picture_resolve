@@ -167,34 +167,37 @@ export function V3Projects({ section, projects, archiveProjects, preview }: Sect
         <div className="project-preview-grid">
           <article className="project-showcase-card">
             <ProjectLoop title="Leica-Film" src="/assets/videos/leica-projekte-loop.mp4"
-              poster={leica?.cover.src || "/assets/projects/kamerastudie-nacht.webp"} />
-            <footer className="project-showcase-caption">
-              <h3>Leica <span>· Kamerastudie bei Nacht</span></h3>
-              {leica && <Link href="/projekte/kamerastudie/" aria-label="Zum vollständigen Leica-Film" data-cta><Arrow diagonal /></Link>}
-            </footer>
+              poster={leica?.cover.src || "/assets/projects/kamerastudie-nacht.webp"}
+              caption={<div className="project-caption-title">
+                <h3>{leica ? (
+                  <Link href="/projekte/kamerastudie/" aria-label="Zum vollständigen Leica-Film" data-cta>
+                    Leica <Arrow diagonal />
+                  </Link>
+                ) : "Leica"}</h3>
+                <p>Kamerastudie bei Nacht</p>
+              </div>} />
           </article>
           <article className="project-showcase-card">
-            <ProjectLoop title="Audi-Filmsequenz" src="/assets/videos/banner-final-loop.mp4" poster="/assets/videos/banner-final-poster.webp" />
-            <footer className="project-showcase-caption"><h3>Audi <span>· Filmsequenz</span></h3></footer>
+            <ProjectLoop title="Audi-Filmsequenz" src="/assets/videos/banner-final-loop.mp4"
+              poster="/assets/videos/banner-final-poster.webp"
+              caption={<div className="project-caption-title"><h3>Audi</h3><p>Filmsequenz</p></div>} />
           </article>
         </div>
         <div className="project-gallery-grid">
-          {galleries.map(project => {
+          {galleries.map((project, slot) => {
             const stills = [...new Map([project.cover, ...project.stills].filter(still => still.src).map(still => [still.src, still])).values()];
             return (
               <article className="project-showcase-card" key={project.slug}>
-                <ProjectStills label={project.title} slides={stills.map(still => (
-                  <div className="project-still-slide" key={still.src}>
-                    <Frame src={still.src} alt={still.alt} sizes="(max-width: 700px) 94vw, (max-width: 1000px) 47vw, 31vw" />
-                  </div>
-                ))} />
-                <footer className="project-showcase-caption">
-                  <div>
-                    <h3>{project.title}</h3>
+                <ProjectStills label={project.title} slot={slot} galleryCount={galleries.length}
+                  slides={stills.map(still => (
+                    <Frame key={still.src} src={still.src} alt={still.alt} sizes="(max-width: 700px) 94vw, 32vw" />
+                  ))}
+                  caption={<div className="project-caption-title">
+                    <h3><Link href={`/projekte/${project.slug}/`} aria-label={`Zum Projekt ${project.title}`} data-cta>
+                      {project.title} <Arrow diagonal />
+                    </Link></h3>
                     <p>{project.concept ? "Konzeptprojekt · " : ""}{project.kind}</p>
-                  </div>
-                  <Link href={`/projekte/${project.slug}/`} aria-label={`Zum Projekt ${project.title}`} data-cta><Arrow diagonal /></Link>
-                </footer>
+                  </div>} />
               </article>
             );
           })}
@@ -262,7 +265,7 @@ export function V3Person({ section, preview }: Section<"person"> & Preview) {
           {preview && !section.approved && <p className="proof-editor-note">Redaktionsvorschau · Persönliche Vorstellung, Setporträt und Vorstellungsfilm zur Freigabe.</p>}
         </div>
       </div>
-      <div className="home-process proof-process">
+      <div id="zusammenarbeit-ablauf" className="home-process proof-process">
         <div className="wrap">
           <div className="home-heading">
             <CineTitle as="h3" lead={section.processHeading} className="proof-process-title" />

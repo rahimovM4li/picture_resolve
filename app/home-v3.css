@@ -302,10 +302,64 @@
   gap: clamp(24px, 6vw, 96px);
   margin-top: 30px;
 }
+.v3-stat {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  align-items: start;
+  gap: 11px;
+  min-width: 0;
+  padding: clamp(16px, 2.4vw, 36px);
+  border: 1px solid #d5ccc0;
+  background: #f9f5ed;
+}
 .v3-stat-grid strong {
+  position: relative;
   color: var(--v3-red);
   font: 400 clamp(4.5rem, 9vw, 9.5rem)/1 var(--serif);
   letter-spacing: -0.065em;
+}
+.v3-stat-grid strong[data-counting] {
+  color: transparent;
+}
+.v3-stat-grid strong[data-counting]::after {
+  content: attr(data-counting) / "";
+  position: absolute;
+  inset: 0;
+  color: var(--v3-red);
+  pointer-events: none;
+}
+.v3-stat-meter {
+  height: 3px;
+  margin-top: 6px;
+  background: #e4d8cb;
+  overflow: hidden;
+}
+.v3-stat-meter > span {
+  display: block;
+  height: 100%;
+  background: var(--v3-red);
+  transform-origin: left center;
+}
+.v3-investment .v3-ending {
+  position: relative;
+  padding: clamp(19px, 3.8vw, 60px);
+  background: #e9e0d4;
+}
+.v3-investment .v3-ending::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: var(--v3-red);
+  transform-origin: left;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .v3-investment .v3-ending[data-v3-entered]::before {
+    animation: investment-quote-line 720ms var(--ease);
+  }
+  @keyframes investment-quote-line {
+    from { transform: scaleX(0); }
+  }
 }
 .v3-stat-grid p {
   max-width: 38ch;

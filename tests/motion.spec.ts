@@ -19,17 +19,6 @@ function insetOf(element: Locator) {
   });
 }
 
-async function pinRange(section: Locator) {
-  const spacer = section.locator("xpath=parent::*[contains(@class, 'pin-spacer')]");
-  await expect(spacer).toHaveCount(1);
-  const range = await spacer.evaluate((node) => {
-    const pinned = node.firstElementChild as HTMLElement;
-    return { start: scrollY + node.getBoundingClientRect().top, distance: node.getBoundingClientRect().height - pinned.offsetHeight };
-  });
-  expect(range.distance).toBeGreaterThan(150);
-  return range;
-}
-
 test("short desktop hero finishes the introduction without scrolling", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto("/");
@@ -146,8 +135,10 @@ test("logo cards enter individually on scroll and respect publication permission
     await expect.poll(() => cards.evaluateAll(items => {
       const top = (items[0] as HTMLElement).offsetTop;
       const row = items.filter(item => (item as HTMLElement).offsetTop === top);
-      const delays = row.map(item => Number(item.getAnimations()[0]?.effect?.getTiming().delay));
-      return delays.length > 1 && delays.every((delay, i) => Number.isFinite(delay) && (i === 0 || delay > delays[i - 1]));
+      const timing = row.map(item => item.getAnimations()[0]?.effect?.getTiming());
+      return timing.length > 1 && timing.every((item, index) =>
+        item?.duration === 320 && (index === 0 || (item.delay ?? 0) - (timing[index - 1]?.delay ?? 0) >= 100),
+      );
     })).toBe(true);
     for (const name of ["BMW", "Pommes Freunde"]) {
       const mark = section.getByRole("img", { name, exact: true });
@@ -218,7 +209,6 @@ test("homepage section strokes reveal their labels and navigate to the selected 
   const navigation = page.getByRole("navigation", { name: "Abschnitte der Startseite" });
   const entry = navigation.getByRole("link", { name: "Projekte", exact: true });
   const label = entry.locator(".home-section-name");
-  await pinRange(page.locator("[data-process-pin]"));
   const { start, distance } = await page.locator("#projekte").evaluate(node => ({
     start: scrollY + node.getBoundingClientRect().top - parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop),
     distance: node.getBoundingClientRect().height,
@@ -260,32 +250,23 @@ test("only the homepage shows its mobile scroll progress in the header", async (
   await expect(progress).toHaveCount(0);
 });
 
-test("four production stages scrub their image masks forward and back inside the pin", async ({ page }) => {
+test("production timeline alternates cards and reveals them with the scroll position", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
-  const section = page.locator("[data-process-pin]");
-  const steps = section.locator(".home-process-list li");
+  const steps = page.locator(".home-process-list li");
   await expect(steps).toHaveCount(4);
-  const { start, distance } = await pinRange(section);
-  const heading = section.locator(".proof-process-title");
-  const column = (await heading.boundingBox())!;
-  for (const word of await heading.locator(".cine-word").all()) {
-    const bounds = (await word.boundingBox())!;
-    expect(bounds.x + bounds.width).toBeLessThanOrEqual(column.x + column.width + 1);
+  await expect(steps.last().getByRole("heading")).toHaveText("KUNDEN GEWINNEN");
+  for (const [i, step] of (await steps.all()).entries()) {
+    const card = step.locator(".process-card");
+    await step.evaluate(el => scrollBy({top: el.getBoundingClientRect().top - innerHeight + 10, behavior: "instant"}));
+    await expect.poll(() => card.evaluate(el => Number(getComputedStyle(el).opacity))).toBeLessThan(.65);
+    await step.scrollIntoViewIfNeeded();
+    await expect(card).toHaveCSS("opacity", "1");
+    const box = (await card.boundingBox())!;
+    const marker = (await step.locator(".process-marker").boundingBox())!;
+    if (i % 2 === 0) expect(box.x).toBeGreaterThan(marker.x + marker.width);
+    else expect(box.x + box.width).toBeLessThan(marker.x);
   }
-  for (const index of [0, 1, 2, 3, 2, 0]) {
-    await scrollToY(page, start + distance * index / 3);
-    await expect(steps.nth(index)).toHaveAttribute("data-active", "");
-    await expect.poll(() => insetOf(steps.nth(index).locator(".home-stage-frame"))).toBeLessThan(1);
-    if (index + 1 < 4) {
-      await expect.poll(() => insetOf(steps.nth(index + 1).locator(".home-stage-frame"))).toBeGreaterThan(97);
-    }
-  }
-  await scrollToY(page, start + distance / 6);
-  const second = steps.nth(1).locator(".home-stage-frame");
-  await expect.poll(() => insetOf(second)).toBeGreaterThan(8);
-  await expect.poll(() => insetOf(second)).toBeLessThan(92);
-  await scrollToY(page, start);
-  await expect.poll(() => insetOf(second)).toBeGreaterThan(97);
 });
 
 for (const mode of ["mobile", "reduced"] as const) {
@@ -303,7 +284,7 @@ for (const mode of ["mobile", "reduced"] as const) {
       await step.scrollIntoViewIfNeeded();
       const frame = step.locator(".home-stage-frame");
       await expect(frame).toBeInViewport();
-      await expect(step.locator("h3")).toBeVisible();
+      await expect(step.getByRole("heading")).toBeVisible();
       expect(await insetOf(frame)).toBe(0);
     }
     const projects = portfolio.locator("a[href]");

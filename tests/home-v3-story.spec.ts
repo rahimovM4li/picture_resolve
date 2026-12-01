@@ -15,6 +15,24 @@ const chapters = [
   ["kontakt", "dark"],
 ];
 
+test("investment percentages count up when scrolled into view and settle at the original values", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const first = page.locator("#investition strong[data-stat-percent]").first();
+  await expect(first).not.toHaveAttribute("data-counting");
+  await first.evaluate(node => node.scrollIntoView({ behavior: "instant", block: "center" }));
+  await expect.poll(async () => Number.parseInt(await first.getAttribute("data-counting") ?? "", 10))
+    .toBeGreaterThan(0);
+  await expect(first).not.toHaveAttribute("data-counting");
+  await expect(first).toHaveText("63 %");
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/#investition");
+  await first.scrollIntoViewIfNeeded();
+  await expect(first).not.toHaveAttribute("data-counting");
+  await expect(first).toHaveText("63 %");
+});
+
 test("phone reading controls expand the original copy and switch between film services", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -109,7 +127,7 @@ test("Both packaging views remain visible and keyboard adjustable with reduced m
 
 test("A direct chapter link stays aligned after desktop scroll scenes initialize", async ({ page }) => {
   await page.goto("/#faq");
-  await expect(page.locator("[data-process-pin]")).toHaveCount(1);
+  await expect(page.locator(".home-process-list .process-card")).toHaveCount(4);
   const faq = page.locator("#faq");
   const faqLink = page.getByRole("navigation", { name: "Abschnitte der Startseite" }).getByRole("link", { name: "FAQ" });
   await expect(faqLink).toHaveAttribute("aria-current", "location");

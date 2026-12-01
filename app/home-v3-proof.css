@@ -131,9 +131,7 @@
 .proof-person-bio img, .proof-person-bio video { max-width: 100%; max-height: 56vh; object-fit: contain; }
 .proof-process.home-process { background: #121311; }
 .proof-process .home-heading .proof-process-title { max-width: 100%; font-size: clamp(33px, 3.8vw, 62px); }
-.proof-process[data-process-pin] .home-heading .proof-process-title { font-size: clamp(32px, min(3.55vw, 6.4svh), 62px); }
 .proof-process .home-link { margin-top: 15px; }
-.proof-process .home-stage-copy h3 { font-size: clamp(23px, 2.5vw, 44px); text-transform: uppercase; }
 @media (max-width: 767px) {
   .proof-hero .premiere-layout { min-height: 100svh; padding: clamp(137px, 18svh, 190px) var(--gutter) 32px; }
   .proof-hero .premiere-copy { width: 100%; }
@@ -158,4 +156,154 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .proof-hero *, .proof-services .home-service-image img { scroll-behavior: auto; }
+}
+
+/* Each row carries the rail to the next numbered stop. */
+.proof-process > .wrap {
+  max-width: 1090px;
+}
+.proof-process .home-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px 28px;
+  margin-bottom: clamp(32px, 5vw, 72px);
+}
+.proof-process .home-heading .cine-title {
+  max-width: 19ch;
+}
+.home-process-list {
+  --rail: 50%;
+  --channel: clamp(40px, 4.5vw, 70px);
+  --marker-size: 34px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.home-process-list li {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--channel) var(--channel) minmax(0, 1fr);
+  padding-bottom: clamp(12px, 2vw, 32px);
+}
+.home-process-list li:not(:last-child)::before,
+.home-process-list li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: var(--rail);
+  width: 2px;
+  margin-left: -1px;
+  top: calc(var(--marker-size) / 2);
+  height: 100%;
+  background: #44443e;
+}
+.home-process-list li:not(:last-child)::after {
+  background: var(--editorial-red);
+  transform-origin: top;
+}
+.process-marker {
+  position: absolute;
+  z-index: 1;
+  left: var(--rail);
+  translate: -50% 0;
+  display: grid;
+  place-items: center;
+  width: var(--marker-size);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  color: #141412;
+  background: var(--editorial-red);
+  box-shadow: 0 0 0 5px #121311;
+  font: 760 13px/1 var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+.process-card {
+  grid-column: 4;
+  overflow: hidden;
+  border-radius: 9px;
+  background: #20211e;
+  border: 1px solid #ffffff17;
+}
+.home-process-list li:nth-child(even) .process-card {
+  grid-column: 1;
+}
+.home-stage-frame {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  aspect-ratio: 1.95;
+  background: #181916;
+}
+.home-stage-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 42%;
+}
+.home-stage-frame figcaption {
+  position: absolute;
+  bottom: 10px;
+  left: 12px;
+  padding: 4px 7px;
+  background: #11120fe6;
+  color: #faf8f3;
+  font-size: .62rem;
+}
+.home-stage-copy {
+  padding: clamp(18px, 2.2vw, 30px);
+}
+.home-stage-copy h4 {
+  font: 750 clamp(22px, 2.2vw, 34px)/1.07 var(--display);
+  letter-spacing: -.035em;
+}
+.home-stage-copy p {
+  margin: 9px 0 0;
+  max-width: 46ch;
+  font: 450 clamp(.94rem, 1.2vw, 1.08rem)/1.5 var(--sans);
+  color: #d3d1c9;
+}
+@media (max-width: 700px) {
+  .home-process-list {
+    --marker-size: 28px;
+    --rail: 14px;
+  }
+  .home-process-list li {
+    display: block;
+    padding: 0 0 22px 42px;
+  }
+  .process-marker { font-size: 11px; }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .home-process-list li {
+      view-timeline: --process-row block;
+    }
+    .process-card {
+      animation: process-card-arrive linear both;
+      animation-timeline: --process-row;
+      animation-range: entry 0% entry 75%;
+    }
+    .home-process-list li:nth-child(even) { --arrive-x: -24px; }
+    .home-process-list li::after {
+      animation: process-draw linear both;
+      animation-timeline: view(block 58% 42%);
+    }
+    .process-marker {
+      animation: process-stop linear both;
+      animation-timeline: --process-row;
+      animation-range: entry 0% entry 75%;
+    }
+    @keyframes process-card-arrive {
+      from { opacity: .16; transform: translate(var(--arrive-x, 24px), 26px); }
+      to { opacity: 1; transform: none; }
+    }
+    @keyframes process-draw { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+    @keyframes process-stop { from { background: #55554f; color: white; } }
+  }
+  @media (max-width: 700px) {
+    .home-process-list li,
+    .home-process-list li:nth-child(even) { --arrive-x: 0px; }
+  }
 }

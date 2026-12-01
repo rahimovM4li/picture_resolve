@@ -89,15 +89,15 @@
     font: 600 .84rem/1.35 var(--sans);
   }
   .v3-data { padding-block: 22px; margin-top: 26px; }
-  .v3-chapter .v3-stat-grid { grid-template-columns: 1fr; gap: 0; margin: 14px 0; }
-  .v3-stat-grid > div {
-    display: grid;
-    grid-template-columns: minmax(75px, 27%) 1fr;
+  .v3-chapter .v3-stat-grid { grid-template-columns: 1fr; gap: 8px; margin: 14px 0; }
+  .v3-stat-grid > .v3-stat {
+    grid-template-columns: minmax(75px, max-content) minmax(0, 1fr);
+    grid-template-rows: auto;
     align-items: center;
-    gap: 12px;
-    padding-block: 12px;
-    border-top: 1px solid #cdc6bb;
+    gap: 8px 12px;
+    padding: 12px;
   }
+  .v3-stat-meter { grid-column: 1 / -1; margin-top: 0; }
   .v3-stat-grid strong { font-size: clamp(43px, 12vw, 64px); white-space: nowrap; }
   .v3-chapter .v3-stat-grid p { font-size: .94rem; }
   .v3-chapter .v3-data .v3-source { font-size: .875rem; }
@@ -184,7 +184,7 @@
     from { opacity: .6; transform: translateY(-4px); }
   }
   @supports (animation-timeline: view()) {
-    .v3-film-questions .walk-frame img, .proof-person .home-stage-frame img,
+    .v3-film-questions .walk-frame img,
     .proof-services .home-service-image img {
       animation: mobile-still-in linear both;
       animation-timeline: view();

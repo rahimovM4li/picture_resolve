@@ -6,10 +6,12 @@ export function ProjectLoop({
   src,
   poster,
   title,
+  caption,
 }: {
   src: string;
   poster: string;
   title: string;
+  caption: ReactNode;
 }) {
   const ref = useRef<HTMLVideoElement>(null);
   const userPlayback = useRef<boolean | null>(null);
@@ -50,139 +52,184 @@ export function ProjectLoop({
   }, [src]);
 
   return (
-    <div className="project-preview-frame">
-      <video
-        ref={ref}
-        poster={poster}
-        preload="none"
-        loop
-        muted
-        playsInline
-        aria-label={title}
-        onPlay={() => setPlaying(true)}
-        onPause={() => setPlaying(false)}
-      />
-      <button
-        className="project-media-button project-playback"
-        type="button"
-        aria-label={title + (playing ? " pausieren" : " abspielen")}
-        onClick={() => {
-          const video = ref.current!;
-          userPlayback.current = video.paused;
-          if (video.paused) {
-            if (!video.hasAttribute("src")) video.src = src;
-            void video.play().catch(() => undefined);
-          } else video.pause();
-        }}
-      >
-        <span aria-hidden="true">{playing ? "Ⅱ" : "▶"}</span>
-      </button>
-    </div>
+    <>
+      <div className="project-preview-frame">
+        <video
+          ref={ref}
+          poster={poster}
+          preload="none"
+          loop
+          muted
+          playsInline
+          aria-label={title}
+          onPlay={() => setPlaying(true)}
+          onPause={() => setPlaying(false)}
+        />
+      </div>
+      <footer className="project-showcase-caption">
+        {caption}
+        <button
+          className="project-media-button project-playback"
+          type="button"
+          aria-label={title + (playing ? " pausieren" : " abspielen")}
+          onClick={() => {
+            const video = ref.current!;
+            userPlayback.current = video.paused;
+            if (video.paused) {
+              if (!video.hasAttribute("src")) video.src = src;
+              void video.play().catch(() => undefined);
+            } else video.pause();
+          }}
+        >
+          <span
+            className={playing ? "project-pause-icon" : "project-play-icon"}
+            aria-hidden="true"
+          />
+        </button>
+      </footer>
+    </>
   );
 }
 
+// Each gallery owns one beat on the same clock, including after scrolling back into view.
+const galleryBeatMs = 300;
+
 export function ProjectStills({
   label,
+  slot,
+  galleryCount,
   slides,
+  caption,
 }: {
   label: string;
+  slot: number;
+  galleryCount: number;
   slides: ReactNode[];
+  caption: ReactNode;
 }) {
   const track = useRef<HTMLDivElement>(null);
-  const container = useRef<HTMLDivElement>(null);
+  const card = useRef<HTMLDivElement>(null);
+  const hovered = useRef(false);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
   const holdUntil = useRef(0);
-  const [index, setIndex] = useState(0);
+  const [{ index, previous, direction }, setSlide] = useState({
+    index: 0,
+    previous: -1,
+    direction: 1,
+  });
   const [paused, setPaused] = useState(false);
 
   useEffect(() => {
     if (paused || slides.length < 2) return;
-    const rail = track.current!;
-    const root = container.current!;
+    const frame = track.current!;
+    const container = card.current!;
     const motion = matchMedia("(prefers-reduced-motion: no-preference)");
-    const hover = matchMedia("(hover: hover)");
     let visible = false;
     let timer: number | undefined;
+    let lastScroll = 0;
+
+    const cycle = galleryBeatMs * galleryCount;
+    function schedule() {
+      const now = performance.now();
+      const untilBeat = cycle - ((now - slot * galleryBeatMs + cycle) % cycle);
+      const due = now + untilBeat;
+      timer = window.setTimeout(() => {
+        // Skip a missed beat if the main thread was busy.
+        if (performance.now() - due < 50) advance();
+        schedule();
+      }, Math.ceil(untilBeat));
+    }
 
     function advance() {
+      const now = performance.now();
       if (
-        performance.now() < holdUntil.current ||
-        (hover.matches && root.matches(":hover")) ||
-        root.querySelector(":focus-visible") ||
-        !rail.clientWidth
+        now - lastScroll < 220 ||
+        now < holdUntil.current ||
+        hovered.current ||
+        touchStart.current ||
+        (container.contains(document.activeElement) &&
+          document.activeElement?.matches(":focus-visible"))
       )
         return;
-      const current = Math.round(rail.scrollLeft / rail.clientWidth);
-      const next = (current + 1) % slides.length;
-      const slide = rail.children[next];
-      const image = slide?.querySelector("img");
-      if (image && (!image.complete || !image.naturalWidth)) return;
-      rail.scrollTo({ left: rail.clientWidth * next, behavior: "instant" });
-      image?.animate([{ opacity: 0.79 }, { opacity: 1 }], {
-        duration: 170,
-        easing: "ease-out",
-      });
+      setSlide(({ index }) => ({ previous: index, index: (index + 1) % slides.length, direction: 1 }));
     }
 
     function sync() {
-      window.clearInterval(timer);
-      timer =
-        visible && motion.matches && !document.hidden
-          ? window.setInterval(advance, 300)
-          : undefined;
+      window.clearTimeout(timer);
+      if (visible && motion.matches && !document.hidden) schedule();
     }
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        visible = entry.intersectionRatio >= 0.25;
+        visible = entry.intersectionRatio >= 0.35;
         sync();
       },
-      { threshold: 0.25 },
+      { threshold: 0.35 },
     );
-    observer.observe(rail);
+    observer.observe(frame);
+    function recordScroll() {
+      lastScroll = performance.now();
+    }
+
     motion.addEventListener("change", sync);
     document.addEventListener("visibilitychange", sync);
+    document.addEventListener("scroll", recordScroll, { passive: true });
     return () => {
-      window.clearInterval(timer);
+      window.clearTimeout(timer);
       observer.disconnect();
       motion.removeEventListener("change", sync);
       document.removeEventListener("visibilitychange", sync);
+      document.removeEventListener("scroll", recordScroll);
     };
-  }, [paused, slides.length]);
-
-  function hold() {
-    holdUntil.current = performance.now() + 2200;
-  }
+  }, [paused, slides.length, slot, galleryCount]);
 
   function move(direction: number) {
-    hold();
-    const rail = track.current!;
-    const current = Math.round(rail.scrollLeft / rail.clientWidth);
-    const next = (current + direction + slides.length) % slides.length;
-    const wrap = Math.abs(next - current) > 1;
-    rail.scrollTo({
-      left: rail.clientWidth * next,
-      behavior:
-        wrap || matchMedia("(prefers-reduced-motion: reduce)").matches
-          ? "instant"
-          : "smooth",
-    });
+    holdUntil.current = performance.now() + 2200;
+    setSlide(({ index }) => ({
+      previous: index,
+      index: (index + direction + slides.length) % slides.length,
+      direction,
+    }));
   }
 
   return (
-    <div className="project-stills" ref={container}>
+    <div
+      className="project-stills"
+      ref={card}
+      onPointerEnter={(event) => {
+        if (event.pointerType === "mouse") hovered.current = true;
+      }}
+      onPointerLeave={() => {
+        hovered.current = false;
+      }}
+    >
       <div
         className="project-preview-frame project-still-track"
+        data-direction={direction < 0 ? "back" : "forward"}
+        data-paging={previous >= 0 || undefined}
         ref={track}
         role="group"
         aria-label={"Projektbilder: " + label}
         tabIndex={0}
-        onPointerDown={hold}
-        onPointerUp={hold}
-        onPointerCancel={hold}
-        onScroll={(event) => {
-          const rail = event.currentTarget;
-          if (rail.clientWidth)
-            setIndex(Math.round(rail.scrollLeft / rail.clientWidth));
+        onTouchStart={(event) => {
+          const touch = event.touches[0];
+          touchStart.current =
+            event.touches.length === 1
+              ? { x: touch.clientX, y: touch.clientY }
+              : null;
+        }}
+        onTouchEnd={(event) => {
+          const start = touchStart.current;
+          touchStart.current = null;
+          if (!start) return;
+          const touch = event.changedTouches[0];
+          const dx = touch.clientX - start.x;
+          const dy = touch.clientY - start.y;
+          if (Math.abs(dx) >= 42 && Math.abs(dx) > Math.abs(dy) * 1.25)
+            move(dx < 0 ? 1 : -1);
+        }}
+        onTouchCancel={() => {
+          touchStart.current = null;
         }}
         onKeyDown={(event) => {
           if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
@@ -190,41 +237,62 @@ export function ProjectStills({
           move(event.key === "ArrowLeft" ? -1 : 1);
         }}
       >
-        {slides}
+        {slides.map((slide, position) => (
+          <div
+            className="project-still-slide"
+            key={position}
+            data-current={position === index || undefined}
+            data-outgoing={position === previous || undefined}
+            aria-hidden={position !== index}
+          >
+            {slide}
+          </div>
+        ))}
       </div>
-      <button
-        className="project-media-button project-still-pause"
-        type="button"
-        aria-label={
-          paused
-            ? "Automatischen Bildwechsel fortsetzen"
-            : "Automatischen Bildwechsel pausieren"
-        }
-        onClick={() => setPaused(!paused)}
-      >
-        <span aria-hidden="true">{paused ? "▶" : "Ⅱ"}</span>
-      </button>
-      <div className="project-still-controls">
-        <span role="status" aria-live={paused ? "polite" : "off"}>
-          {index + 1} / {slides.length}
-        </span>
-        <button
-          className="project-media-button"
-          type="button"
-          aria-label="Vorheriges Bild"
-          onClick={() => move(-1)}
-        >
-          ‹
-        </button>
-        <button
-          className="project-media-button"
-          type="button"
-          aria-label="Nächstes Bild"
-          onClick={() => move(1)}
-        >
-          ›
-        </button>
-      </div>
+      <footer className="project-showcase-caption">
+        {caption}
+        <div className="project-still-controls">
+          <span role="status" aria-live={paused ? "polite" : "off"}>
+            {index + 1} / {slides.length}
+          </span>
+          <div className="project-still-buttons">
+            <button
+              className="project-media-button"
+              type="button"
+              aria-label="Vorheriges Bild"
+              onClick={() => move(-1)}
+            >
+              <span
+                className="project-chevron project-chevron-back"
+                aria-hidden="true"
+              />
+            </button>
+            <button
+              className="project-media-button project-still-pause"
+              type="button"
+              aria-label={
+                paused
+                  ? "Automatischen Bildwechsel fortsetzen"
+                  : "Automatischen Bildwechsel pausieren"
+              }
+              onClick={() => setPaused(!paused)}
+            >
+              <span
+                className={paused ? "project-play-icon" : "project-pause-icon"}
+                aria-hidden="true"
+              />
+            </button>
+            <button
+              className="project-media-button"
+              type="button"
+              aria-label="Nächstes Bild"
+              onClick={() => move(1)}
+            >
+              <span className="project-chevron" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }

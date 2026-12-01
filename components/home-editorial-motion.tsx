@@ -5,6 +5,9 @@ import { homeSectionStart } from "./home-scroll-progress";
 
 const sceneViewport =
   "(min-width: 1024px) and (min-height: 680px) and (prefers-reduced-motion: no-preference)";
+const statDuration = 620;
+const logoDuration = 320;
+const logoStagger = 110;
 
 const entranceTargets = [
   ".cine-title",
@@ -15,13 +18,15 @@ const entranceTargets = [
   ".v3-chart-story > div",
   ".v3-intro",
   ".v3-ring-head > div",
-  ".v3-pull",
+  ".v3-pull:not(.v3-investment *)",
   ".v3-difference blockquote",
-  ".v3-ending > *",
-  ".v3-stat-grid > div",
+  ".v3-ending:not(.v3-investment *) > *",
+  ".v3-investment .v3-ending",
+  ".v3-investment .v3-data > h3",
+  ".v3-stat",
   ".proof-split-heading > :not(.cine-title)",
   ".home-service-body",
-  ".project-showcase-card",
+  ".project-showcase-heading .proof-intro",
   ".proof-person-lead",
   ".proof-person-bio",
   ".v3-faq-item",
@@ -29,44 +34,93 @@ const entranceTargets = [
   ".v3-contact-panel",
 ].join(",");
 
+function animateStat(card: Element, delay: number, easing: string) {
+  const value = card.querySelector<HTMLElement>("[data-stat-percent]");
+  const meter = card.querySelector(".v3-stat-meter span");
+  if (!value || !meter) return () => {};
+  const percent = Number(value.dataset.statPercent);
+  const decimals = String(percent).split(".")[1]?.length ?? 0;
+  const format = new Intl.NumberFormat("de-DE", { maximumFractionDigits: decimals });
+  let frame = 0;
+  const fill = meter.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], {
+    duration: statDuration, delay, easing, fill: "backwards",
+  });
+  function draw() {
+    const progress = fill.effect?.getComputedTiming().progress ?? 0;
+    value!.dataset.counting = format.format(percent * progress) + " %";
+    frame = requestAnimationFrame(draw);
+  }
+  function clear() {
+    cancelAnimationFrame(frame);
+    value!.removeAttribute("data-counting");
+  }
+  draw();
+  fill.onfinish = clear;
+  return () => {
+    fill.cancel();
+    clear();
+  };
+}
+
 function observeEntrances(root: HTMLElement) {
   const preference = matchMedia("(prefers-reduced-motion: no-preference)");
   const played = new WeakSet<Element>();
-  const effects = new Set<Animation>();
+  const cleanups = new Set<() => void>();
+  const easing = getComputedStyle(root).getPropertyValue("--ease").trim() || "ease-out";
+  let nextLogoStart = 0;
   const observer = new IntersectionObserver((entries) => {
     let order = 0;
-    let logoOrder = 0;
+    const now = performance.now();
     for (const { target, isIntersecting, boundingClientRect } of entries) {
       if (!isIntersecting) continue;
       observer.unobserve(target);
       played.add(target);
       if (target.contains(document.activeElement) || boundingClientRect.top < 72) continue;
       const isLogo = target.classList.contains("client-logo-card");
+      const isStat = target.classList.contains("v3-stat");
+      let delay;
+      if (isLogo) {
+        // Keep the stagger when successive rows enter in separate observer callbacks.
+        delay = Math.max(0, nextLogoStart - now);
+        nextLogoStart = now + delay + logoStagger;
+      } else {
+        delay = Math.min(order++ * 55, 110);
+      }
       const effect = target.animate(
         isLogo ? [
-          { opacity: 0, transform: "perspective(850px) translateY(48px) rotateX(-9deg) scale(.96)" },
-          { opacity: 1, transform: "perspective(850px) translateY(0) rotateX(0) scale(1)" },
+          { opacity: 0, transform: "translateY(25px) scale(.93)", easing },
+          { offset: .66, opacity: 1, transform: "translateY(-3px) scale(1.015)", easing },
+          { opacity: 1, transform: "translateY(0) scale(1)" },
         ] : [
-          { opacity: 0.62, transform: "translateY(17px)" },
+          { opacity: isStat ? 0.32 : 0.62, transform: isStat ? "translateY(30px)" : "translateY(17px)" },
           { opacity: 1, transform: "translateY(0)" },
         ],
         {
-          duration: isLogo ? 780 : 540,
-          delay: isLogo ? Math.min(logoOrder++ * 75, 750) : Math.min(order++ * 55, 110),
-          easing: "cubic-bezier(.16, 1, .3, 1)",
+          duration: isLogo ? logoDuration : isStat ? statDuration : 540,
+          delay,
+          easing: isLogo ? "linear" : easing,
           fill: "backwards",
         },
       );
       target.setAttribute("data-v3-entered", "");
-      effects.add(effect);
-      effect.onfinish = () => effects.delete(effect);
+      const stopCount = isStat ? animateStat(target, delay, easing) : undefined;
+      function stop() {
+        stopCount?.();
+        effect.cancel();
+      }
+      cleanups.add(stop);
+      effect.onfinish = () => {
+        stopCount?.();
+        cleanups.delete(stop);
+      };
     }
   }, { rootMargin: "0px 0px -24px", threshold: 0.08 });
 
   function synchronize() {
     observer.disconnect();
-    effects.forEach((effect) => effect.cancel());
-    effects.clear();
+    cleanups.forEach(stop => stop());
+    cleanups.clear();
+    nextLogoStart = 0;
     if (!preference.matches) return;
     root.querySelectorAll(entranceTargets).forEach((target) => {
       if (!played.has(target)) observer.observe(target);
@@ -78,7 +132,7 @@ function observeEntrances(root: HTMLElement) {
   return () => {
     preference.removeEventListener("change", synchronize);
     observer.disconnect();
-    effects.forEach((effect) => effect.cancel());
+    cleanups.forEach(stop => stop());
   };
 }
 
@@ -149,19 +203,6 @@ export function HomeEditorialMotion({ children }: { children: ReactNode }) {
       if (current !== revision) return;
       gsap.registerPlugin(ScrollTrigger);
 
-      const process = root.querySelector<HTMLElement>(".home-process")!;
-      const stages = Array.from(
-        process.querySelectorAll<HTMLElement>(".home-process-list li"),
-      );
-      const copies = stages.map((stage) =>
-        stage.querySelector<HTMLElement>(".home-stage-copy")!,
-      );
-      const layers = stages.map((stage) =>
-        stage.querySelector<HTMLElement>(".home-stage-frame")!,
-      );
-      const bar = process.querySelector(".home-process-progress > span");
-      process.dataset.processPin = "";
-
       const context = gsap.context(() => {
         const paragraph = root.querySelector<HTMLElement>(".home-manifesto");
         if (paragraph) gsap.fromTo(
@@ -180,59 +221,8 @@ export function HomeEditorialMotion({ children }: { children: ReactNode }) {
           },
         );
 
-        animateProcess();
       }, root);
 
-      function animateProcess() {
-        const markStage = (index: number) => {
-          stages.forEach((stage, i) =>
-            stage.toggleAttribute("data-active", index === i),
-          );
-        };
-        markStage(0);
-        gsap.set(copies.slice(1), { opacity: 0, y: 16 });
-        gsap.set(layers.slice(1), { clipPath: "inset(100% 0% 0% 0%)" });
-        gsap.set(bar, { scaleY: 1 / stages.length });
-        const timeline = gsap.timeline({
-          scrollTrigger: {
-            trigger: process,
-            start: "top top",
-            end: () => "+=" + Math.round(innerHeight * (stages.length - 1) * 0.58),
-            scrub: 0.42,
-            pin: true,
-            anticipatePin: 1,
-            invalidateOnRefresh: true,
-          },
-          onUpdate() {
-            markStage(Math.round(this.progress() * (stages.length - 1)));
-          },
-        });
-        for (let i = 1; i < stages.length; i++) {
-          timeline
-            .to(
-              layers[i],
-              {
-                clipPath: "inset(0% 0% 0% 0%)",
-                duration: 1,
-                ease: "power2.inOut",
-              },
-              i - 1,
-            )
-            .fromTo(
-              layers[i].querySelector("img"),
-              { scale: 1.3 },
-              { scale: 1, duration: 1, ease: "power2.out" },
-              i - 1,
-            )
-            .to(copies[i - 1], { opacity: 0, y: -12, duration: 0.38 }, i - 1)
-            .to(copies[i], { opacity: 1, y: 0, duration: 0.44 }, i - 0.61)
-            .to(
-              bar,
-              { scaleY: (i + 1) / stages.length, duration: 1, ease: "none" },
-              i - 1,
-            );
-        }
-      }
       ScrollTrigger.sort();
       ScrollTrigger.refresh();
       const reviewDisclosure = root.querySelector(".home-review-more");
@@ -242,8 +232,6 @@ export function HomeEditorialMotion({ children }: { children: ReactNode }) {
       dispose = () => {
         reviewDisclosure?.removeEventListener("toggle", refreshReviewLayout);
         context.revert();
-        delete process.dataset.processPin;
-        stages.forEach((stage) => stage.removeAttribute("data-active"));
         ScrollTrigger.refresh();
       };
     }
