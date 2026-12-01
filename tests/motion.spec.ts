@@ -127,7 +127,8 @@ test("logo cards enter individually on scroll and respect publication permission
   await page.goto("/");
   const section = page.getByRole("region", { name: "Unternehmen, die auf unsere Arbeit setzen." });
   await expect(section.getByRole("heading")).toBeVisible();
-  if (process.env.QA_LOCAL_DESIGN === "1") {
+  if (process.env.QA_LOCAL_DESIGN === "1" || process.env.PICTURE_RESOLVE_DEMO === "1") {
+    await expect(section.getByRole("listitem")).toHaveCount(11);
     await expect(section.getByText("Entwurfsansicht · Logofreigaben ausstehend")).toBeVisible();
     const cards = section.getByRole("listitem");
     await expect(cards.first()).not.toHaveAttribute("data-v3-entered", "");

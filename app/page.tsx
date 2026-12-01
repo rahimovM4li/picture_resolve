@@ -1,3 +1,4 @@
+import { customerDemo } from "@/lib/demo";
 import { headers } from "next/headers";
 import { HomeEditorialMotion } from "@/components/home-editorial-motion";
 import { HomeScrollProgress } from "@/components/home-scroll-progress";
@@ -80,13 +81,13 @@ export default async function HomeV3({
   )
     ? archive.walkthrough
     : undefined;
-  // The client's existing logo montage is documented as local design-review material.
-  const localReview =
+  const designReview = customerDemo || (
     process.env.NODE_ENV === "development" &&
     !process.env.VERCEL &&
     /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(
       (await headers()).get("host") ?? "",
-    );
+    )
+  );
   const glow = params.linie === "gluehen";
   const organization = {
     "@context": "https://schema.org",
@@ -115,7 +116,7 @@ export default async function HomeV3({
         <V3Clients
           section={home.clients}
           preview={preview}
-          localReview={localReview}
+          designReview={designReview}
           montageImage={archive.partnersImage}
         />
         <Competition data={home.competition} />

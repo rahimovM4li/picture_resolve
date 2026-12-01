@@ -52,7 +52,7 @@ export function V3Hero({ section, project }: Section<"hero"> & { project?: Proje
   );
 }
 
-// Individual crops from the original studio montage, used in its local design preview.
+// Individual crops from the original studio montage, used in the design preview.
 const montageLogos = [
   ["Deutscher Sparkassenverlag", "deutscher-sparkassenverlag"],
   ["Mercedes-Benz", "mercedes-benz"],
@@ -69,12 +69,12 @@ const colorArtwork: Record<string, string> = {
   "/assets/brand/partners/pommes-freunde.webp": "/assets/brand/partners/pommes-freunde-farbe.webp",
 };
 
-export function V3Clients({ section, preview, localReview, montageImage }: Section<"clients"> & Preview & {
-  localReview: boolean;
+export function V3Clients({ section, preview, designReview, montageImage }: Section<"clients"> & Preview & {
+  designReview: boolean;
   montageImage: string;
 }) {
   const permitted = section.logos.filter(logo => logo.approved && logo.visible && logo.image && logo.company);
-  const designSample = (preview || localReview) && permitted.length === 0;
+  const designSample = (preview || designReview) && permitted.length === 0;
   const individual = designSample
     ? section.logos.filter(logo => logo.visible && logo.image && logo.company && (preview || logo.image.startsWith("/assets/")))
     : permitted;
