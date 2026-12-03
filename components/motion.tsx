@@ -197,21 +197,16 @@ function desktopScenes(gsap: typeof Gsap) {
   const frame = document.querySelector<HTMLElement>("[data-hero-parallax]");
   if (frame) {
     const hero = frame.closest("section");
-    gsap.fromTo(
-      frame,
-      { scale: 1, borderRadius: 0 },
-      {
-        scale: 0.86,
-        borderRadius: 24,
-        ease: "none",
-        scrollTrigger: {
-          trigger: hero,
-          start: "top top",
-          end: "bottom top",
-          scrub: true,
-        },
+    gsap.timeline({
+      scrollTrigger: {
+        trigger: hero,
+        start: "top top",
+        end: "bottom top",
+        scrub: true,
       },
-    );
+    })
+      .fromTo(frame, { scale: 1 }, { scale: 0.86, duration: 1, ease: "none" })
+      .set(frame, { borderRadius: 24 }, 0.18);
     gsap.fromTo(
       frame.querySelector("img"),
       { scale: 1.4 },

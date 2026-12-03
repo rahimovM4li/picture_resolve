@@ -561,9 +561,11 @@ html.lenis.lenis-smooth {
       view-timeline-axis: block;
     }
     .premiere-frame {
-      animation: camera-retreat linear both;
+      animation:
+        camera-retreat linear both,
+        camera-corners steps(1, end) both;
       animation-timeline: --premiere;
-      animation-range: exit 0% exit 100%;
+      animation-range: exit 0% exit 100%, exit 0% exit 18%;
     }
     .premiere-copy {
       animation: copy-retreat linear both;
@@ -588,8 +590,10 @@ html.lenis.lenis-smooth {
 @keyframes camera-retreat {
   to {
     transform: scale(0.86);
-    border-radius: 24px;
   }
+}
+@keyframes camera-corners {
+  to { border-radius: 24px; }
 }
 @keyframes copy-retreat {
   to {

@@ -71,6 +71,10 @@
   box-shadow: inset 0 -1px #ffffff24;
   backdrop-filter: blur(24px);
 }
+.pr-header[data-overlay="home"][data-compact] {
+  background: rgb(8 8 8 / 0.93);
+  backdrop-filter: none;
+}
 .pr-home-progress {
   display: none;
 }
@@ -102,6 +106,9 @@
   gap: 1.5rem;
   padding: 24px 40px;
   transition: padding-block 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.pr-header[data-overlay="home"] .pr-header-inner {
+  transition: none;
 }
 .pr-header[data-compact] .pr-header-inner,
 .pr-header[data-compact] + .pr-menu .pr-menu-top {

@@ -2,6 +2,13 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
+const autoplayIdleDelay = 180;
+
+function playLoop(video: HTMLVideoElement, src: string) {
+  if (!video.hasAttribute("src")) video.src = src;
+  void video.play().catch(() => undefined);
+}
+
 export function ProjectLoop({
   src,
   poster,
@@ -21,21 +28,52 @@ export function ProjectLoop({
     const video = ref.current!;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     let visible = false;
-    function sync() {
-      if (
-        visible &&
-        !document.hidden &&
-        (userPlayback.current ?? !reduced.matches)
-      ) {
-        if (!video.hasAttribute("src")) video.src = src;
-        void video.play().catch(() => undefined);
+    let lastScroll = 0;
+    let autoplayTimer: number | undefined;
+
+    function canAutoplay() {
+      return visible && !document.hidden && !reduced.matches && userPlayback.current === null;
+    }
+
+    function cancelAutoplay() {
+      window.clearTimeout(autoplayTimer);
+      autoplayTimer = undefined;
+    }
+
+    function resumeAutoplay() {
+      autoplayTimer = undefined;
+      if (!canAutoplay()) return;
+      const remaining = autoplayIdleDelay - (performance.now() - lastScroll);
+      if (remaining > 0) {
+        autoplayTimer = window.setTimeout(resumeAutoplay, remaining);
       } else {
+        playLoop(video, src);
+      }
+    }
+
+    function onScroll() {
+      if (!canAutoplay()) return;
+      lastScroll = performance.now();
+      if (!video.paused) video.pause();
+      autoplayTimer ??= window.setTimeout(resumeAutoplay, autoplayIdleDelay);
+    }
+
+    function sync() {
+      cancelAutoplay();
+      const manualPlayback = userPlayback.current;
+      if (!visible || document.hidden || !(manualPlayback ?? !reduced.matches)) {
         video.pause();
+      } else if (manualPlayback) {
+        playLoop(video, src);
+      } else {
+        resumeAutoplay();
       }
     }
     const observer = new IntersectionObserver(
       ([entry]) => {
-        visible = entry.intersectionRatio >= 0.25;
+        const inView = entry.intersectionRatio >= 0.25;
+        if (inView && !visible) lastScroll = performance.now();
+        visible = inView;
         sync();
       },
       { threshold: 0.25 },
@@ -43,10 +81,13 @@ export function ProjectLoop({
     observer.observe(video);
     reduced.addEventListener("change", sync);
     document.addEventListener("visibilitychange", sync);
+    window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       observer.disconnect();
       reduced.removeEventListener("change", sync);
       document.removeEventListener("visibilitychange", sync);
+      window.removeEventListener("scroll", onScroll);
+      cancelAutoplay();
       video.pause();
     };
   }, [src]);
@@ -75,10 +116,8 @@ export function ProjectLoop({
           onClick={() => {
             const video = ref.current!;
             userPlayback.current = video.paused;
-            if (video.paused) {
-              if (!video.hasAttribute("src")) video.src = src;
-              void video.play().catch(() => undefined);
-            } else video.pause();
+            if (video.paused) playLoop(video, src);
+            else video.pause();
           }}
         >
           <span

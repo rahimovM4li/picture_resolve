@@ -61,6 +61,31 @@ test("portrait opening leaves the centre of the hero photograph visible from the
   await expect(frame.getByRole("img")).toBeInViewport();
 });
 
+test("the portrait hero keeps the full photo width as the copy scrolls", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const frame = page.locator("[data-hero-parallax]");
+  const photo = frame.getByRole("img");
+  await photo.evaluate((image: HTMLImageElement) => image.decode());
+  const keepFullWidth = async () => {
+    const heroWidth = await frame.evaluate(node => node.closest("section")!.clientWidth);
+    await expect.poll(() => frame.evaluate(node => node.getBoundingClientRect().width)).toBeCloseTo(heroWidth, 0);
+    const bounds = await photo.evaluate((image: HTMLImageElement) => {
+      const { left, width, height } = image.getBoundingClientRect();
+      return { left, width, aspect: height / width, naturalAspect: image.naturalHeight / image.naturalWidth };
+    });
+    expect(bounds.left).toBeCloseTo(0, 0);
+    expect(bounds.width).toBeCloseTo(heroWidth, 0);
+    expect(bounds.aspect).toBeCloseTo(bounds.naturalAspect, 2);
+  };
+  await keepFullWidth();
+  const heroHeight = await frame.evaluate(node => node.closest("section")!.clientHeight);
+  await scrollToY(page, heroHeight * .42);
+  await expect.poll(() => page.locator(".premiere-copy").evaluate(node => Number(getComputedStyle(node).opacity))).toBeLessThan(.7);
+  await keepFullWidth();
+});
+
 test("hero frame contracts to its finish scale, fades copy and restores both in reverse", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("html")).toHaveClass(/\blenis\b/);
@@ -69,9 +94,13 @@ test("hero frame contracts to its finish scale, fades copy and restores both in 
   const lighting = frame.locator(".premiere-atmosphere");
   const bottom = await frame.evaluate((node) => node.closest("section")!.getBoundingClientRect().bottom + scrollY);
   await expect.poll(async () => (await transformOf(frame)).scale).toBeCloseTo(1, 2);
+  await expect(frame).toHaveCSS("border-top-left-radius", "0px");
   const initialLighting = (await transformOf(lighting)).y;
+  await scrollToY(page, bottom * .25);
+  await expect(frame).toHaveCSS("border-top-left-radius", "24px");
   await scrollToY(page, bottom * 0.5);
   await expect.poll(async () => (await transformOf(frame)).scale).toBeCloseTo(0.93, 2);
+  await expect(frame).toHaveCSS("border-top-left-radius", "24px");
   await expect.poll(async () => Math.abs((await transformOf(lighting)).y - initialLighting)).toBeGreaterThan(8);
   await expect.poll(() => copy.evaluate((node) => Number(getComputedStyle(node).opacity))).toBeLessThan(0.5);
   await scrollToY(page, bottom + 2);
@@ -79,6 +108,7 @@ test("hero frame contracts to its finish scale, fades copy and restores both in 
   await expect.poll(() => frame.evaluate((node) => parseFloat(getComputedStyle(node).borderTopLeftRadius))).toBeGreaterThan(20);
   await scrollToY(page, 0);
   await expect.poll(async () => (await transformOf(frame)).scale).toBeCloseTo(1, 2);
+  await expect(frame).toHaveCSS("border-top-left-radius", "0px");
   await expect.poll(async () => Math.abs((await transformOf(lighting)).y - initialLighting)).toBeLessThan(2);
   await expect(copy).toHaveCSS("opacity", "1");
 });
@@ -298,7 +328,7 @@ for (const mode of ["mobile", "reduced"] as const) {
   });
 }
 
-test("the Leica and Audi previews loop silently in view and pause when requested", async ({ page }) => {
+test("the Leica and Audi previews wait for scrolling to settle and pause when requested", async ({ page }) => {
   await page.goto("/");
   const section = page.locator("#projekte");
   const videos = section.locator("video");
@@ -312,6 +342,23 @@ test("the Leica and Audi previews loop silently in view and pause when requested
       const video = node as HTMLVideoElement;
       return !video.paused && video.muted && video.loop && video.currentTime > .1;
     })
+  )).toBe(true);
+  const pausedWhileScrolling = await videos.evaluateAll((items) => new Promise<boolean>((resolve) => {
+    const top = scrollY;
+    const start = performance.now();
+    function move(now: number) {
+      if (now - start >= 300) {
+        resolve(items.every((video) => (video as HTMLVideoElement).paused));
+        return;
+      }
+      scrollTo({ top: top + Math.floor((now - start) / 9), behavior: "instant" });
+      requestAnimationFrame(move);
+    }
+    requestAnimationFrame(move);
+  }));
+  expect(pausedWhileScrolling).toBe(true);
+  await expect.poll(() => videos.evaluateAll(items =>
+    items.every(video => !(video as HTMLVideoElement).paused)
   )).toBe(true);
   await section.getByRole("button", { name: "Leica-Film pausieren" }).click();
   await expect.poll(() => videos.first().evaluate(video => (video as HTMLVideoElement).paused)).toBe(true);

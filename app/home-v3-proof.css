@@ -140,8 +140,17 @@
 @media (max-width: 767px) {
   .proof-hero .premiere-layout { min-height: 100svh; padding: clamp(137px, 18svh, 190px) var(--gutter) 32px; }
   .proof-hero .premiere-copy { width: 100%; }
-  .proof-hero .premiere-frame .premiere-plate { inset: 0 0 auto; height: clamp(420px, 73svh, 710px); }
-  .proof-hero .premiere-frame .premiere-plate img { object-position: 50% 24%; }
+  .proof-hero .premiere-frame { animation: none; }
+  .proof-hero .premiere-frame .premiere-plate {
+    inset: 0 0 auto;
+    height: clamp(420px, 73svh, 710px);
+    overflow: hidden;
+  }
+  .proof-hero .premiere-frame .premiere-plate img {
+    inset: 0 0 auto;
+    height: auto;
+    animation: none;
+  }
   .proof-hero .premiere-shade { background: linear-gradient(180deg, #07070818 6%, #07070844 27%, #070708b0 51%, #070708 72%); }
   .proof-hero .eyebrow { max-width: 44ch; font-size: 10px; }
   .proof-hero .premiere-title { font-size: clamp(36px, 11.3vw, 76px); margin-block: 18px 0; max-width: 14.6ch; }
