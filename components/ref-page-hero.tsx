@@ -71,7 +71,7 @@ export function ReferenceCta({
         </p>
         <CineTitle className="ref-cta-title" lead={title} as="h2" />
         <div className="ref-cta-actions" data-reveal>
-          <Link className="ref-cta-link" href={href} data-cta="inquiry" data-cine-magnetic>
+          <Link className="ref-cta-link gold-cta" href={href} data-cta="inquiry" data-cine-magnetic>
             <span>
               <CtaLabel>{label}</CtaLabel>
               <Arrow diagonal />

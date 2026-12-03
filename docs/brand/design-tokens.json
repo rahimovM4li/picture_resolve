@@ -8,7 +8,10 @@
     "mutedOnPaper": "#605f59",
     "mutedOnCinema": "#c2c0b9",
     "actionOnPaper": "#ab2925",
-    "accentOnCinema": "#e44b43"
+    "accentOnCinema": "#e44b43",
+    "secondaryAccent": "#f2cc63",
+    "secondaryAccentHover": "#ffe192",
+    "secondaryAccentEdge": "#896320"
   },
   "type": {
     "display": "Archivo",

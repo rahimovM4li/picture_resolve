@@ -2,8 +2,9 @@ import { fieldLabel } from "./field-labels";
 import { statSync } from "node:fs";
 import { resolve } from "node:path";
 import { database } from "./accounts.mjs";
-import { seedDocuments } from "./seed";
-import { homeV3 } from "@/content/home-v3";
+import { legalSeedDocuments, seedDocuments } from "./seed";
+import { homeV3, type HomeV3 } from "@/content/home-v3";
+import { updateHomepageCopy } from "./homepage-copy";
 import { validateHomeV3 } from "./validate-home-v3";
 import { customerDemo } from "../demo";
 import {
@@ -69,8 +70,8 @@ export function initStore() {
     initialized &&
     (process.env.CMS_PILOT === "1" ||
       db
-        .prepare("SELECT 1 FROM cms_state WHERE key='home-v3:process-outcome'")
-        .get())
+        .prepare("SELECT COUNT(*) AS count FROM cms_state WHERE key IN ('home-v3:process-outcome','home-v3:short-copy-with-eyebrow','legal:source-import')")
+        .get()?.count === 3)
   )
     return db;
   db.exec("BEGIN IMMEDIATE");
@@ -136,6 +137,32 @@ export function initStore() {
         `).run(outcome.title, "Schnitt, Ton, Musik, Farbgestaltung und abgestimmte Freigaben.", outcome.text);
       }
       db.prepare("INSERT OR IGNORE INTO cms_state(key,value) VALUES('home-v3:process-outcome','1')").run();
+
+      const current = db.prepare("SELECT draft, live FROM docs WHERE collection='pages' AND id='home-v3'").get();
+      for (const [version, revision] of [["draft", "revision"], ["live", "liveRevision"]] as const) {
+        const body = current?.[version];
+        if (typeof body !== "string") continue;
+        const page = JSON.parse(body) as HomeV3;
+        const updated = updateHomepageCopy(page);
+        if (updated === page) continue;
+        db.prepare(`UPDATE docs SET ${version}=?, ${revision}=${revision}+1 WHERE collection='pages' AND id='home-v3'`)
+          .run(JSON.stringify(updated));
+      }
+      db.prepare("INSERT OR IGNORE INTO cms_state(key,value) VALUES('home-v3:short-copy-with-eyebrow','1')").run();
+
+      // Upgrade the original seed independently for the draft and the published version.
+      for (const { id, data } of legalSeedDocuments) {
+        const legal = JSON.stringify(data);
+        db.prepare("INSERT OR IGNORE INTO docs(collection,id,draft,live,revision,liveRevision) VALUES('pages',?,?,?,1,1)")
+          .run(id, legal, legal);
+        for (const [version, revision] of [["draft", "revision"], ["live", "liveRevision"]] as const) {
+          db.prepare(`UPDATE docs SET ${version}=?, ${revision}=${revision}+1
+            WHERE collection='pages' AND id=? AND ${revision}=1
+              AND json_extract(${version}, '$.reviewStatus')='needs-legal-review'`)
+            .run(legal, id);
+        }
+      }
+      db.prepare("INSERT OR IGNORE INTO cms_state(key,value) VALUES('legal:source-import','1')").run();
     }
     db.exec("COMMIT");
   } catch (e) {
@@ -343,6 +370,7 @@ function inspectFields(
   if (key === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))
     throw new CmsError("Bitte die Kontaktadresse prüfen.");
   if (key === "href" || key === "url" || /Href$/.test(key)) {
+    if (path === "home-v3.hero.secondary.href" && value === "") return;
     if (path.startsWith("home-v3.") && /^\/?#/.test(value)) {
       if (
         /^\/?#(?:start|zusammenarbeit|wettbewerb|leistungen|projekte|google-bewertungen|vergleich|unterschied|investition|prozess|faq|kontakt|anfrage-formular)$/.test(

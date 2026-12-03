@@ -12,12 +12,13 @@ export function validateHomeV3(page: HomeV3, docs: CmsDoc[]) {
     [
       page.hero.headline,
       page.hero.eyebrow,
-      page.hero.lead,
       page.hero.poster,
       page.hero.alt,
     ],
     "Titelbereich",
   );
+  if (page.hero.paragraphs.some((text) => typeof text !== "string" || text.length > 20000))
+    throw new CmsError("Ungültiger Feldaufbau: Startseite / Titelbereich / Textabsätze");
   for (const [path, count] of Object.entries(fixedHomepageLists)) {
     const [section, key] = path.split(".");
     const list = ((page as Fields)[section] as Fields)[key];

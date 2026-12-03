@@ -85,7 +85,7 @@ export function ServiceStory({
                 <CtaLabel>Projekt ansehen</CtaLabel> <Arrow diagonal />
               </Link>
             </div>
-            <Link className="service-inquiry-link" href={inquiry} data-cta="inquiry">
+            <Link className="service-inquiry-link gold-cta" href={inquiry} data-cta="inquiry">
               <CtaLabel>{service.inquiryLabel}</CtaLabel> <Arrow diagonal />
             </Link>
           </div>

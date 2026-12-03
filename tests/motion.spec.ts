@@ -19,14 +19,14 @@ function insetOf(element: Locator) {
   });
 }
 
-test("short desktop hero finishes the introduction without scrolling", async ({ page }) => {
+test("short desktop hero keeps its headline and inquiry action in view", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto("/");
   const frame = page.locator("[data-hero-parallax]");
   await expect.poll(() => frame.evaluate((node) => (node as HTMLElement).style.transform)).not.toBe("");
-  const introduction = page.locator(".premiere-intro");
-  await expect(introduction).toBeInViewport();
-  await expect(introduction).toHaveCSS("opacity", "1");
+  const hero = page.locator("#start");
+  await expect(hero.getByRole("heading", { level: 1 })).toBeInViewport();
+  await expect(hero.getByRole("link", { name: "Projekt unverbindlich anfragen" })).toBeInViewport();
   expect(await page.evaluate(() => scrollY)).toBe(0);
 });
 
@@ -92,7 +92,7 @@ test("service image opens from an inset mask, and pointer feedback settles on ex
 
   await page.goto("/");
   await expect(page.locator("html")).toHaveClass(/\blenis\b/);
-  const target = page.locator(".premiere-foot [data-cine-magnetic]");
+  const target = page.locator(".proof-hero-actions [data-cine-magnetic]");
   await target.scrollIntoViewIfNeeded();
   const bounds = await target.boundingBox();
   expect(bounds).toBeTruthy();

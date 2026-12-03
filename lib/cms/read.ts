@@ -2,7 +2,7 @@ import { cache } from "react";
 import { cookies } from "next/headers";
 import { customerDemo } from "../demo";
 import { validDemoPreview } from "./demo-access";
-import { seedDocuments } from "./seed";
+import { legalSeedDocuments, seedDocuments } from "./seed";
 import type { Collection } from "./types";
 
 export const previewSelection = cache(async () => {
@@ -23,10 +23,16 @@ const readSnapshot = cache(async (published: boolean) => {
     if (!state) return seedDocuments;
     const selected = published ? undefined : await previewSelection();
     return state.docs.flatMap((d) => {
-      const data = selected === d.collection + "/" + d.id ? d.draft : d.live;
-      return data
-        ? [{ collection: d.collection, id: d.id, data: JSON.parse(data) }]
-        : [];
+      const isDraft = selected === d.collection + "/" + d.id;
+      const body = isDraft ? d.draft : d.live;
+      if (!body) return [];
+      const data = JSON.parse(body);
+      const seed = d.collection === "pages" &&
+        (isDraft ? d.revision : d.liveRevision) === 1 &&
+        data.reviewStatus === "needs-legal-review"
+        ? legalSeedDocuments.find((page) => page.id === d.id)
+        : undefined;
+      return [{ collection: d.collection, id: d.id, data: seed?.data ?? data }];
     });
   }
   const { snapshot } = await import("./model");

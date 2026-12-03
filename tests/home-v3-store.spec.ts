@@ -47,6 +47,39 @@ test("V3 initializes existing stores without replacing edited drafts, published 
   });
 });
 
+test("the homepage copy update changes old defaults once and preserves custom content", async () => {
+  await withTemporaryDatabase(() => {
+    const db = initStore();
+    const draft = structuredClone(homeV3);
+    draft.hero.eyebrow = "Filme für Ihr Unternehmen";
+    draft.hero.lead = "Ein Film über Ihr Team.";
+    draft.hero.paragraphs = ["Ein eigener Absatz."];
+    draft.investment.lead = "Ein guter Film arbeitet nicht nur bei der Premiere.";
+    const live = structuredClone(homeV3);
+    live.hero.eyebrow = "";
+    live.hero.lead = "Geben Sie Ihren Kunden einen Grund, sich für Sie zu entscheiden.";
+    live.investment.paragraphs = ["Ein individuell formulierter Einsatzbereich."];
+    db.prepare("UPDATE docs SET draft=?,live=?,revision=7,liveRevision=4 WHERE id='home-v3'")
+      .run(JSON.stringify(draft), JSON.stringify(live));
+    db.prepare("DELETE FROM cms_state WHERE key='home-v3:short-copy-with-eyebrow'").run();
+    db.prepare("INSERT INTO cms_state(key,value) VALUES('home-v3:short-copy','1')").run();
+
+    initStore();
+    initStore();
+
+    const row = db.prepare("SELECT * FROM docs WHERE id='home-v3'").get()!;
+    expect(JSON.parse(String(row.draft))).toEqual({
+      ...draft,
+      investment: { ...draft.investment, lead: homeV3.investment.lead },
+    });
+    expect(JSON.parse(String(row.live))).toEqual({
+      ...live,
+      hero: { ...live.hero, eyebrow: "Filmproduktion", lead: "" },
+    });
+    expect([row.revision, row.liveRevision]).toEqual([8, 5]);
+  });
+});
+
 test("Uploaded V3 logos require visibility and approval for public delivery", async () => {
   await withTemporaryDatabase(async () => {
     initStore();

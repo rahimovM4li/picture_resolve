@@ -27,7 +27,7 @@ export function StudioStory({
         subject="region"
         chapter="Vor Ort"
       >
-        <Link className="sub-button" href={story.contact.href} data-cta="inquiry">
+        <Link className="sub-button gold-cta" href={story.contact.href} data-cta="inquiry">
           <CtaLabel>{story.contact.label}</CtaLabel> <Arrow diagonal />
         </Link>
       </StoryCover>

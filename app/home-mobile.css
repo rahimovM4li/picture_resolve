@@ -31,12 +31,11 @@
   .mobile-reading[open] > summary + * { margin-top: 14px; }
 
   .proof-hero .premiere-layout {
-    min-height: clamp(530px, 82svh, 720px);
+    min-height: calc(clamp(530px, 82svh, 720px) * 1.15);
     padding-block: clamp(150px, 21svh, 210px) 28px;
   }
   .proof-hero .mobile-reading { margin-top: 19px; max-width: 40ch; }
   .proof-hero .proof-hero-body { font-size: 1rem; line-height: 1.5; }
-  .proof-hero .proof-hero-actions { margin-top: 14px; }
   .client-wall.proof-clients > .wrap { padding-block: 32px 38px; }
 
   .v3-chapter { padding-block: 40px; }
@@ -72,22 +71,10 @@
     line-height: 1.1;
     margin-block: 24px;
   }
-  .v3-chart { padding: 17px; }
-  .v3-chart svg { margin-block: 12px 8px; }
+  .v3-chart { padding: 19px 16px; }
+  .v3-chart svg { margin-block: 14px 10px; }
   .v3-chapter .v3-ring-head { padding-top: 24px; }
   .v3-ring { margin-top: 18px; }
-  .v3-uses {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 5px 6px;
-    margin-bottom: 12px;
-  }
-  .v3-uses > span {
-    border: 1px solid #d1cabe;
-    border-radius: 4px;
-    padding: 4px 8px;
-    font: 600 .84rem/1.35 var(--sans);
-  }
   .v3-data { padding-block: 22px; margin-top: 26px; }
   .v3-chapter .v3-stat-grid { grid-template-columns: 1fr; gap: 8px; margin: 14px 0; }
   .v3-stat-grid > .v3-stat {

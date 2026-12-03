@@ -151,7 +151,7 @@ export function InquiryLink({
   href?: string;
 }) {
   return (
-    <Link className="button solid" href={href} data-cta="inquiry" data-cine-magnetic>
+    <Link className="button gold-cta" href={href} data-cta="inquiry" data-cine-magnetic>
       {typeof children === "string" ? <CtaLabel>{children}</CtaLabel> : children}
       <Arrow diagonal />
     </Link>

@@ -49,7 +49,7 @@ export function ReelTrigger({ project }: { project: Project }) {
           onFocus={prepare}
           onClick={open}
         >
-          <span className="reel-play">
+          <span className="reel-play gold-cta">
             <Play />
           </span>
           <span className="reel-label">

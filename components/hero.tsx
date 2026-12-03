@@ -34,29 +34,33 @@ export function Hero({
       </HeroFrame>
       <div className="wrap premiere-layout">
         <div className="premiere-copy">
-          <p className="eyebrow">
+          {home.eyebrow && <p className="eyebrow">
             <i />
             {home.eyebrow}
-          </p>
+          </p>}
           <CineTitle
             lead={home.headline[0]}
             accent={home.headline[1]}
             className="premiere-title"
           />
-          <div className="premiere-foot">
+          {home.intro && (
             <p className="premiere-intro" data-reveal={!editorial || undefined} data-delay={!editorial ? "0.8" : undefined}>
               {home.intro}
             </p>
-            {project && <ReelTrigger project={project} />}
-          </div>
-          {editorial && <>
-            {editorial.paragraphs.length > 0 && <MobileReadingDetails label="Imagefilme & Recruitingfilme">
+          )}
+          {editorial && editorial.paragraphs.length > 0 && (
+            <MobileReadingDetails label="Imagefilme & Recruitingfilme">
               <div className="proof-hero-body">
                 {editorial.paragraphs.map((text, index) => <p key={index}>{text}</p>)}
               </div>
-            </MobileReadingDetails>}
-            <div className="proof-hero-actions">{editorial.actions}</div>
-          </>}
+            </MobileReadingDetails>
+          )}
+          {(editorial || project) && (
+            <div className="proof-hero-actions">
+              {editorial?.actions}
+              {project && <ReelTrigger project={project} />}
+            </div>
+          )}
         </div>
       </div>
     </section>

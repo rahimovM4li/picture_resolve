@@ -101,10 +101,10 @@ export const homeV3 = {
   investment: {
     title: "Einmal produziert.",
     accent: "Immer wieder einsetzbar.",
-    lead: "Ein guter Film arbeitet nicht nur bei der Premiere.",
+    lead: "Wo Ihr Film für Sie arbeitet",
     paragraphs: [
-      "Auf Ihrer Website. In Verkaufsgesprächen. Auf Social Media. In Recruitingkampagnen. Bei Messen und Präsentationen. Wenn Konzept, Formate und Nutzungsrechte darauf abgestimmt sind, kann ein Film an vielen Kontaktpunkten mit Ihren Kunden und Bewerbern eingesetzt werden.",
-      "Damit wird aus einer einzelnen Produktion ein vielseitig nutzbarer Bestandteil Ihrer Unternehmenskommunikation. Nicht die Anzahl schöner Szenen entscheidet über den Nutzen, sondern die passende Botschaft und ihr sinnvoller Einsatz.",
+      "Auf Ihrer Website. In Verkaufsgesprächen. Auf Social Media. In Recruitingkampagnen. Bei Messen und Präsentationen.",
+      "Wir planen die passenden Formate gleich mit. So können Sie Ihren Film auf mehreren Kanälen einsetzen.",
     ],
     statTitle: "Warum Video in der Kommunikation relevant ist",
     statistics: [

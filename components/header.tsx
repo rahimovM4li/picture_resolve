@@ -32,7 +32,7 @@ function Brand({ logo }: { logo: string }) {
 
 function Inquiry({ link }: { link: MenuLink }) {
   return (
-    <Link href={link.href} className="pr-header-inquiry" data-cta="inquiry">
+    <Link href={link.href} className="pr-header-inquiry gold-cta" data-cta="inquiry">
       <CtaLabel>{link.label}</CtaLabel> <Arrow diagonal />
     </Link>
   );
@@ -228,7 +228,7 @@ export function Header({
       </header>
       {service && !open && (
         <div className="pr-campaign-bar">
-          <Link href={contact.href} aria-label={contact.label} data-cta="inquiry">
+          <Link href={contact.href} className="gold-cta" aria-label={contact.label} data-cta="inquiry">
             <CtaLabel>{service.inquiryShortLabel}</CtaLabel> <Arrow diagonal />
           </Link>
         </div>

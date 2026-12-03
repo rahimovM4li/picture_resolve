@@ -133,49 +133,91 @@
 .v3-ring-close {
   margin: 30px 0;
 }
+.v3-chart-story {
+  grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr);
+  gap: clamp(26px, 5vw, 76px);
+  align-items: center;
+}
 .v3-chart {
-  background: #e8e5dd;
-  padding: clamp(20px, 3vw, 48px);
+  --chart-red: #ef847c;
+  background:
+    radial-gradient(ellipse at 86% 8%, #49311a80, transparent 62%),
+    linear-gradient(147deg, #211c17, #121211 74%);
+  border: 1px solid #554433;
+  border-radius: 12px;
+  box-shadow: 0 18px 48px #34271a25, inset 0 1px 0 #f4cc7145;
+  color: #f3eadc;
+  padding: clamp(20px, 2.9vw, 43px);
   min-width: 0;
   margin: 0;
 }
 .v3-chart figcaption {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  color: #f4e3bf;
   margin: 0;
+}
+.v3-chart figcaption::before {
+  content: "";
+  width: 15px;
+  height: 2px;
+  flex: none;
+  border-radius: 2px;
+  background: var(--secondary-accent);
+  box-shadow: 0 0 10px #f4c769ba;
 }
 .v3-chart svg {
   display: block;
   width: 100%;
-  margin-block: 24px 12px;
+  margin-block: clamp(15px, 2vw, 28px) clamp(10px, 1.6vw, 20px);
 }
-.v3-grid {
-  stroke: #bbb8ae;
+.v3-grid,
+.v3-grid-columns {
   stroke-width: 1;
   fill: none;
+}
+.v3-grid { stroke: #e2c9a236; }
+.v3-grid-columns { stroke: #e2c9a21f; stroke-dasharray: 2 5; }
+.v3-chart-halo { opacity: .73; }
+.v3-chart-reveal { transform-origin: 0 0; }
+.v3-chart-sweep { opacity: 0; }
+@media (hover: hover) and (pointer: fine) {
+  .v3-chart:hover .v3-chart-halo { opacity: 1; }
 }
 .v3-legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 7px 20px;
+  gap: 8px 21px;
   list-style: none;
-  padding: 0;
+  padding: 14px 0 0;
+  border-top: 1px solid #e2c9a230;
   margin: 0;
-  font: 600 0.85rem/1.6 var(--sans);
+  font: 600 0.85rem/1.45 var(--sans);
+}
+.v3-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 .v3-legend li::before {
   content: "";
-  display: inline-block;
-  width: 21px;
-  border-top: 2px dashed #b04039;
-  vertical-align: middle;
-  margin-right: 8px;
+  width: 22px;
+  flex: none;
+  border-top: 2px dashed var(--chart-red);
 }
 .v3-legend li + li::before {
-  border-top: 2px solid #386353;
+  height: 2px;
+  border: 0;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #e9a23c, #fff5c3);
+  box-shadow: 0 0 8px #f4c76996;
 }
 .v3-chart small {
   display: block;
-  margin-top: 14px;
-  font-size: 0.81rem;
+  margin-top: 12px;
+  color: #c4b8aa;
+  font: 450 0.8rem/1.45 var(--sans);
 }
 .v3-chapter .v3-pull,
 .v3-difference blockquote {
@@ -340,6 +382,61 @@
   background: var(--v3-red);
   transform-origin: left center;
 }
+.v3-uses {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.v3-uses + p { margin-top: 14px; }
+.v3-uses > li {
+  --chip-light: #ffe4c7;
+  --chip-tint: #f7bd98;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--chip-tint) 75%, #4f392e);
+  border-radius: 999px;
+  padding: 6px 11px;
+  background: linear-gradient(115deg, var(--chip-light), var(--chip-tint));
+  box-shadow: inset 0 1px 0 #ffffff80;
+  color: #25211e;
+  font: 600 clamp(.81rem, 1.05vw, .94rem)/1.35 var(--sans);
+}
+.v3-uses > :nth-child(5n + 2) { --chip-light: #e2efff; --chip-tint: #a7c7f1; }
+.v3-uses > :nth-child(5n + 3) {
+  --chip-light: var(--secondary-accent-hover);
+  --chip-tint: var(--secondary-accent);
+}
+.v3-uses > :nth-child(5n + 4) { --chip-light: #f0e8fc; --chip-tint: #d3b9eb; }
+.v3-uses > :nth-child(5n) { --chip-light: #fff1cd; --chip-tint: #e9ca8a; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .v3-uses[data-v3-entered] > li {
+    animation: use-chip-enter 520ms var(--ease) var(--chip-delay, 0ms) backwards;
+  }
+  .v3-uses[data-v3-entered] > li::before {
+    content: "";
+    position: absolute;
+    inset: 0 -35%;
+    z-index: -1;
+    opacity: 0;
+    background: linear-gradient(112deg, transparent 26%, var(--chip-tint) 42%, #fff 52%, var(--chip-light) 63%, transparent 76%);
+    animation: use-chip-sweep 760ms linear var(--chip-delay, 0ms) backwards;
+  }
+  @keyframes use-chip-enter {
+    from { opacity: 0.35; transform: translateY(13px) scale(.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes use-chip-sweep {
+    0% { opacity: 0; transform: translateX(-58%); }
+    24% { opacity: 1; }
+    100% { opacity: 0; transform: translateX(58%); }
+  }
+}
+
 .v3-investment .v3-ending {
   position: relative;
   padding: clamp(19px, 3.8vw, 60px);
@@ -350,7 +447,7 @@
   position: absolute;
   inset: 0 0 auto;
   height: 2px;
-  background: var(--v3-red);
+  background: var(--secondary-accent-edge);
   transform-origin: left;
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -420,10 +517,15 @@
     .v3-chart {
       view-timeline-name: --perception;
     }
-    .v3-curves {
-      animation: v3-draw linear both;
+    .v3-chart-reveal {
+      animation: perception-draw linear both;
       animation-timeline: --perception;
-      animation-range: entry 5% cover 55%;
+      animation-range: entry 12% cover 49%;
+    }
+    .v3-chart-sweep {
+      animation: perception-light linear both;
+      animation-timeline: --perception;
+      animation-range: entry 12% cover 49%;
     }
     .v3-ring-panel img {
       animation: v3-lens linear both;
@@ -436,14 +538,23 @@
       animation-range: entry 0% cover 34%;
     }
   }
+  @supports not (animation-timeline: view()) {
+    .v3-chart[data-v3-entered] .v3-chart-reveal {
+      animation: perception-draw 1050ms var(--ease) both;
+    }
+    .v3-chart[data-v3-entered] .v3-chart-sweep {
+      animation: perception-light 1050ms var(--ease) both;
+    }
+  }
 }
-@keyframes v3-draw {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0);
-  }
+@keyframes perception-draw {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes perception-light {
+  0% { opacity: 0; transform: translateX(0); }
+  15%, 79% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(720px); }
 }
 @keyframes v3-lens {
   from {

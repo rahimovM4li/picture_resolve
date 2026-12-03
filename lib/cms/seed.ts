@@ -8,9 +8,15 @@ import {
   studioPage,
 } from "@/content/editorial";
 import { contactPage } from "@/content/inquiry";
-import { legalPages } from "@/content/studio";
+import { legalPages } from "@/content/legal";
 import { homeV3 } from "@/content/home-v3";
 import type { CmsSeed } from "./types";
+
+export const legalSeedDocuments = Object.entries(legalPages).map(([id, legal]) => ({
+  collection: "pages" as const,
+  id,
+  data: { ...legal, seoTitle: legal.title, seoDescription: legal.title + " von Picture Resolve." },
+}));
 
 export const seedDocuments: CmsSeed[] = [
   ...projects.map((p) => ({
@@ -39,9 +45,5 @@ export const seedDocuments: CmsSeed[] = [
   { collection: "pages", id: "archive", data: archivePage },
   { collection: "pages", id: "studio", data: studioPage },
   { collection: "pages", id: "contact", data: contactPage },
-  ...Object.entries(legalPages).map(([id, legal]) => ({
-    collection: "pages" as const,
-    id,
-    data: { ...legal, seoTitle: legal.title, seoDescription: legal.lead },
-  })),
+  ...legalSeedDocuments,
 ];

@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { previewSelection, readCollection, readEntry } from "./cms/read";
+import { updateHomepageCopy } from "./cms/homepage-copy";
 import { homeV3, type HomeV3 } from "@/content/home-v3";
 import { customerDemo } from "./demo";
 import type { Project } from "@/content/projects";
@@ -11,9 +12,10 @@ export const getCities = () => readCollection<CityPage>("cities");
 export const getServices = () => readCollection<ServicePageContent>("services");
 export async function getHomeV3(): Promise<HomeV3> {
   // An older private demo snapshot can predate the V3 document.
-  const page =
+  const saved =
     (await readEntry<HomeV3>("pages", "home-v3")) ??
     (customerDemo ? homeV3 : notFound());
+  const page = customerDemo ? updateHomepageCopy(saved) : saved;
   if (!page.clients.archive)
     return {
       ...page,

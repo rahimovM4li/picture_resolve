@@ -255,12 +255,8 @@
   gap: 1rem;
   padding: 1.25rem 2.5rem;
   border-radius: 999px;
-  background: var(--contact-red);
-  color: white;
   font: 600 1rem/1.5 var(--sans);
-  transition:
-    gap 0.5s,
-    box-shadow 0.5s;
+  transition: gap 0.5s;
 }
 .inquiry-submit svg {
   width: 20px;
@@ -269,7 +265,6 @@
 }
 .inquiry-submit:hover {
   gap: 1.5rem;
-  box-shadow: 0 40px 80px -30px rgb(0 0 0 / 80%);
 }
 .inquiry-submit:hover svg {
   transform: rotate(45deg);

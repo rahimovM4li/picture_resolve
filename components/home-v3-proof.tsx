@@ -8,7 +8,7 @@ import { HomeProcess } from "./home-process";
 import { ProjectLoop, ProjectStills } from "./project-showcase-media";
 import { ServiceCardSelector } from "./service-card-selector";
 import Link from "./site-link";
-import { Arrow, Frame } from "./ui";
+import { Arrow, Frame, InquiryLink } from "./ui";
 import type { proofSections } from "@/content/home-v3-proof";
 import type { Project } from "@/content/projects";
 import type { ServicePageContent } from "@/content/services";
@@ -29,20 +29,15 @@ function TextLink({ cta }: { cta: Cta }) {
 }
 
 export function V3Hero({ section, project }: Section<"hero"> & { project?: Project }) {
-  const eyebrow = section.eyebrow.replace(
-    /^FILMPRODUKTION IN DÜSSELDORF(?= · NRW & DEUTSCHLANDWEIT$)/i,
-    "FILMPRODUKTION",
-  );
   return (
     <Hero
-      home={{ image: section.poster, alt: section.alt, eyebrow, headline: [section.headline, section.accent], intro: section.lead }}
+      home={{ image: section.poster, alt: section.alt, eyebrow: section.eyebrow.trim(), headline: [section.headline, section.accent], intro: section.lead.trim() }}
       project={project}
       editorial={{
-        // Existing CMS snapshots may still contain the retired introduction.
-        paragraphs: section.paragraphs.filter(text => text.trim() && text.trim() !== "Picture Resolve entwickelt professionelle Imagefilme und Recruitingfilme für Unternehmen, die ihre Stärken sichtbar machen, Vertrauen aufbauen und ihre Kunden- und Mitarbeitergewinnung gezielt unterstützen möchten."),
+        paragraphs: section.paragraphs.map((text) => text.trim()).filter(Boolean),
         video: section.video,
         actions: <>
-          <Link href={section.primary.href.replace(/^\/#/, "#")} className="button solid" data-cta="inquiry">
+          <Link href={section.primary.href.replace(/^\/#/, "#")} className="button gold-cta" data-cta="inquiry">
             <CtaLabel>{section.primary.label}</CtaLabel> <Arrow diagonal />
           </Link>
           {section.video && <HeroVideoToggle />}
@@ -269,7 +264,7 @@ export function V3Person({ section, preview }: Section<"person"> & Preview) {
         <div className="wrap">
           <div className="home-heading">
             <CineTitle as="h3" lead={section.processHeading} className="proof-process-title" />
-            <Link className="home-link" href={section.cta.href.replace(/^\/#/, "#")} data-cta="inquiry"><CtaLabel>{section.cta.label}</CtaLabel> <Arrow diagonal /></Link>
+            <InquiryLink href={section.cta.href.replace(/^\/#/, "#")}>{section.cta.label}</InquiryLink>
           </div>
           <HomeProcess stages={section.steps} />
         </div>

@@ -28,6 +28,8 @@
   padding: 0.7rem 1.15rem;
   border-radius: 99px;
   font: 700 0.92rem/1.35 var(--sans);
+}
+.service-example-links .case-play {
   background: var(--service-paper);
   color: #151515;
 }
@@ -36,8 +38,6 @@
 }
 .service-feature .service-inquiry-link {
   margin-top: 1.35rem;
-  background: #a52520;
-  color: #fff;
 }
 .service-feature .service-caption {
   margin: 0 0 1.2rem;

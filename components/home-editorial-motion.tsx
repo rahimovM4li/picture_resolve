@@ -13,9 +13,11 @@ const entranceTargets = [
   ".cine-title",
   ".proof-clients h2",
   ".client-logo-card",
-  ".v3-opening > *",
+  ".v3-opening > :not(.v3-investment-copy)",
+  ".v3-investment-copy > *",
   ".v3-pair article",
   ".v3-chart-story > div",
+  ".v3-chart",
   ".v3-intro",
   ".v3-ring-head > div",
   ".v3-pull:not(.v3-investment *)",
@@ -76,6 +78,10 @@ function observeEntrances(root: HTMLElement) {
       observer.unobserve(target);
       played.add(target);
       if (target.contains(document.activeElement) || boundingClientRect.top < 72) continue;
+      if (target.matches(".v3-uses, .v3-chart")) {
+        target.setAttribute("data-v3-entered", "");
+        continue;
+      }
       const isLogo = target.classList.contains("client-logo-card");
       const isStat = target.classList.contains("v3-stat");
       let delay;

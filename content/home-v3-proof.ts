@@ -12,11 +12,9 @@ export const proofSections = {
   hero: {
     headline: "Ihre Konkurrenz ist nur einen",
     accent: "Klick entfernt.",
-    eyebrow: "FILMPRODUKTION · NRW & DEUTSCHLANDWEIT",
-    lead: "Geben Sie Ihren Kunden einen Grund, sich für Sie zu entscheiden.",
-    paragraphs: [
-      "Ihre Kunden vergleichen. Ihre zukünftigen Mitarbeitenden auch. Wer dabei seinen Mehrwert nicht überzeugend zeigt, riskiert, übersehen oder auf den Preis reduziert zu werden.",
-    ],
+    eyebrow: "Filmproduktion",
+    lead: "",
+    paragraphs: [] as string[],
     poster: homePage.image,
     alt: homePage.alt,
     video: "",

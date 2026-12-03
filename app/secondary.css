@@ -167,18 +167,8 @@
   text-decoration: none;
 }
 .sub-button {
-  border: 1px solid #dbd8d1;
-  background: var(--sub-ivory);
-  color: var(--sub-black);
   padding: 0.8rem 1.45rem;
   border-radius: 100px;
-  transition:
-    background 0.25s,
-    border-color 0.25s;
-}
-.sub-button:hover {
-  background: #fff;
-  border-color: #fff;
 }
 .sub-text-link {
   border-bottom: 1px solid currentColor;
@@ -462,6 +452,8 @@
 .sub-legal-index {
   position: sticky;
   top: 100px;
+  max-height: calc(100svh - 120px);
+  overflow: auto;
 }
 .sub-legal-index nav {
   display: grid;
@@ -500,6 +492,7 @@
 .sub-legal-chapters section a {
   text-decoration: underline;
   text-underline-offset: 0.18em;
+  overflow-wrap: anywhere;
 }
 @media (max-width: 850px) {
   .sub-editorial,
@@ -519,6 +512,10 @@
   .sub-sticky,
   .sub-legal-index {
     position: static;
+  }
+  .sub-legal-index {
+    max-height: none;
+    overflow: visible;
   }
   .sub-studio-intro {
     gap: 0.2rem;

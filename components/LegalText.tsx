@@ -1,9 +1,25 @@
 import Link from "@/components/site-link";
 import { LegalIndex } from "@/components/legal-index";
 import { Arrow } from "@/components/ui";
-import type { LegalPageContent, LegalSlug } from "@/content/studio";
+import type { LegalPageContent, LegalSlug } from "@/content/legal";
 import { getPage } from "@/lib/public-content";
 import { pageMeta } from "@/lib/seo";
+import "@/app/secondary.css";
+
+const linkPattern = /(https:\/\/[^\s<>]+|[\w.+-]+@[\w.-]+\.[a-z]{2,})/giu;
+
+function legalParagraph(text: string) {
+  const phone = /^(Telefon:\s*)(\+[\d ()-]+)$/u.exec(text);
+  if (phone) {
+    const number = phone[2].replace("(0)", "").replace(/[^\d+]/g, "");
+    return <>{phone[1]}<a href={"tel:" + number}>{phone[2]}</a></>;
+  }
+  return text.split(linkPattern).map((part, index) => {
+    if (index % 2 === 0) return part;
+    const href = /^https:/i.test(part) ? part : "mailto:" + part;
+    return <a key={index} href={href}>{part}</a>;
+  });
+}
 
 export async function legalMeta(slug: LegalSlug) {
   const entry = await getPage<
@@ -11,20 +27,20 @@ export async function legalMeta(slug: LegalSlug) {
   >(slug);
   return pageMeta("/" + slug, entry.seoTitle, entry.seoDescription);
 }
-import "@/app/secondary.css";
-
 export async function LegalText({ slug }: { slug: LegalSlug }) {
   const legal = await getPage<LegalPageContent>(slug);
   return (
     <article className="sub-legal">
       <header className="sub-legal-cover">
         <div className="wrap">
-          <p className="sub-label">
-            <i aria-hidden="true" />
-            {legal.status}
-          </p>
+          {legal.status && (
+            <p className="sub-label">
+              <i aria-hidden="true" />
+              {legal.status}
+            </p>
+          )}
           <h1 data-cine-reveal>{legal.title}</h1>
-          <p className="sub-lead">{legal.lead}</p>
+          {legal.lead && <p className="sub-lead">{legal.lead}</p>}
         </div>
       </header>
       <div className="sub-legal-text">
@@ -39,13 +55,7 @@ export async function LegalText({ slug }: { slug: LegalSlug }) {
                 <i className="sub-rule" data-cine-line aria-hidden="true" />
                 <h2 data-cine-reveal>{title}</h2>
                 {paragraphs.map((p) => (
-                  <p key={p}>
-                    {/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p) ? (
-                      <a href={"mailto:" + p}>{p}</a>
-                    ) : (
-                      p
-                    )}
-                  </p>
+                  <p key={p}>{legalParagraph(p)}</p>
                 ))}
               </section>
             ))}

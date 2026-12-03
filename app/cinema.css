@@ -240,11 +240,7 @@ html.lenis.lenis-smooth {
   flex: none;
   width: 80px;
   aspect-ratio: 1;
-  border: 1px solid #ffffff70;
   border-radius: 50%;
-  background: #10111233;
-  backdrop-filter: blur(6px);
-  transition: background-color 160ms, border-color 160ms, color 160ms;
 }
 .reel-play svg {
   width: 20px;
@@ -261,18 +257,6 @@ html.lenis.lenis-smooth {
   letter-spacing: 0.12em;
   font-variant-numeric: tabular-nums;
 }
-.premiere-actions button:focus-visible .reel-play {
-  background: #aa2224;
-  border-color: var(--signal);
-  color: white;
-}
-@media (hover: hover) and (pointer: fine) {
-  .premiere-actions button:hover .reel-play {
-    background: #aa2224;
-    border-color: var(--signal);
-    color: white;
-  }
-}
 .contact-band {
   background: var(--ink);
   color: var(--paper);
@@ -288,8 +272,6 @@ html.lenis.lenis-smooth {
   color: var(--signal);
 }
 .contact-band .button {
-  background: var(--paper);
-  color: var(--ink);
   flex-shrink: 0;
 }
 .skip {

@@ -6,6 +6,9 @@
   --muted: #605f59;
   --red: #b32e28;
   --accent: #ef625a;
+  --secondary-accent: #f2cc63;
+  --secondary-accent-hover: #ffe192;
+  --secondary-accent-edge: #896320;
   --serif: "PR Instrument Serif", var(--font-display), Georgia, serif;
   --sans: "PR Manrope", var(--font-text), Arial, sans-serif;
   --line: #d4d1c8;

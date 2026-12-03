@@ -348,7 +348,7 @@ export function InquiryForm({
               {problem}
             </div>
             {demo && <p>Testformular der Kundenvorschau. Bitte verwenden Sie Beispieldaten. Es wird keine E-Mail verschickt.</p>}
-            <button className="inquiry-submit" type="submit" data-cta>
+            <button className="inquiry-submit gold-cta" type="submit" data-cta>
               <CtaLabel>{pending ? (demo ? "Wird geprüft …" : "Wird gesendet …") : (demo ? "Testanfrage prüfen" : submitLabel)}</CtaLabel> <Arrow diagonal />
             </button>
           </div>
