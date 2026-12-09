@@ -1,41 +1,12 @@
 "use client";
 
 import { useEffect } from "react";
-import { usePathname } from "next/navigation";
 import { playCameraShot, prepareCamera } from "./camera-shot";
 
 const cameraCta = 'a[href][data-cta="inquiry"]';
 
 /** Give a normal same-tab link one shutter beat before its full-page navigation. */
 export function CtaTransition() {
-  const pathname = usePathname();
-
-  useEffect(() => {
-    const preference = window.matchMedia("(prefers-reduced-motion: no-preference)");
-    const buttons = document.querySelectorAll(".gold-cta");
-    const observer = new IntersectionObserver((entries) => {
-      for (const { target, isIntersecting, intersectionRatio } of entries) {
-        if (!isIntersecting) target.removeAttribute("data-gold-in-view");
-        else if (intersectionRatio >= 0.6) target.setAttribute("data-gold-in-view", "");
-      }
-    }, { threshold: 0.6 });
-
-    function synchronize() {
-      observer.disconnect();
-      buttons.forEach((button) => {
-        button.removeAttribute("data-gold-in-view");
-        if (preference.matches) observer.observe(button);
-      });
-    }
-
-    synchronize();
-    preference.addEventListener("change", synchronize);
-    return () => {
-      preference.removeEventListener("change", synchronize);
-      observer.disconnect();
-    };
-  }, [pathname]);
-
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     let cancelShot: (() => void) | undefined;

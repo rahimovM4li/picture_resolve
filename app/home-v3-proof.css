@@ -307,14 +307,16 @@
       animation-range: entry 0% entry 75%;
     }
     @keyframes process-card-arrive {
-      from { opacity: .16; transform: translate(var(--arrive-x, 24px), 26px); }
+      from { opacity: var(--arrive-opacity, .16); transform: translate(var(--arrive-x, 24px), 26px); }
       to { opacity: 1; transform: none; }
     }
     @keyframes process-draw { from { transform: scaleY(0); } to { transform: scaleY(1); } }
     @keyframes process-stop { from { background: #55554f; color: white; } }
   }
-  @media (max-width: 700px) {
+  @media (max-width: 700px) and (prefers-reduced-motion: no-preference) {
     .home-process-list li,
     .home-process-list li:nth-child(even) { --arrive-x: 0px; }
+    .process-card { --arrive-opacity: .45; }
+    .process-card, .process-marker { animation-range: entry 0% cover 38%; }
   }
 }

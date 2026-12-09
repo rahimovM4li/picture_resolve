@@ -39,7 +39,7 @@ test("phone reading controls and service selection still work with the shorter h
   await page.goto("/");
   const hero = page.locator("#start");
   await expect(hero.getByRole("heading", { name: "Ihre Konkurrenz ist nur einen Klick entfernt." })).toBeVisible();
-  await expect(hero.getByRole("link", { name: "Projekt unverbindlich anfragen" })).toBeInViewport();
+  await expect(hero.getByRole("link", { name: "Jetzt anfragen" })).toBeInViewport();
   await expect(hero.getByRole("button", { name: /Film ansehen/i })).toBeInViewport();
   await expect(hero.locator(".eyebrow")).toHaveText("Filmproduktion");
   await expect(hero.locator(".premiere-intro, .mobile-reading")).toHaveCount(0);
@@ -95,6 +95,7 @@ test("the use case chips show full gradients and sweep in sequence when scrolled
         return {
           gradient: style.backgroundImage,
           entry: style.animationName,
+          duration: style.animationDuration,
           delay: style.animationDelay,
           sweep: sweep.animationName,
           fits: box.left >= 0 && box.right <= innerWidth,
@@ -104,6 +105,7 @@ test("the use case chips show full gradients and sweep in sequence when scrolled
     expect(new Set(chips.map((chip) => chip.gradient)).size).toBe(5);
     expect(chips.every((chip) => chip.gradient.startsWith("linear-gradient(") && chip.fits)).toBe(true);
     expect(chips.every((chip) => chip.entry === "use-chip-enter" && chip.sweep === "use-chip-sweep")).toBe(true);
+    expect(new Set(chips.map((chip) => chip.duration))).toEqual(new Set([width <= 700 ? "0.82s" : "0.52s"]));
     expect(chips.map((chip) => chip.delay)).toEqual(["0s", "0.07s", "0.14s", "0.21s", "0.28s"]);
   }
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -137,6 +139,9 @@ test("Twelve chapters retain the briefing order, themes and editorial evidence",
   await expect(page.locator("#vergleich .v3-chart small")).toContainText(
     "Symbolische Illustration",
   );
+  const contact = page.locator("#kontakt");
+  await expect(contact.getByRole("link", { name: "Jetzt anfragen", exact: true })).toHaveCount(1);
+  await expect(contact.locator(".inquiry-submit")).toHaveAccessibleName(/^(Jetzt anfragen|Testanfrage prüfen)$/);
   await expect(page.locator("#investition .v3-stat-grid strong")).toHaveText([
     "63 %",
     "85 %",
@@ -222,10 +227,17 @@ test("Mobile chapter entrances animate complete text blocks and settle in their 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   const heading = page.locator("#wettbewerb h2");
-  await heading.evaluate((node) => {
+  await expect(heading).not.toHaveAttribute("data-v3-entered");
+  const timing = await heading.evaluate((node) => new Promise<EffectTiming | undefined>((resolve) => {
+    const observer = new MutationObserver(() => {
+      observer.disconnect();
+      resolve(node.getAnimations()[0]?.effect?.getTiming());
+    });
+    observer.observe(node, { attributes: true, attributeFilter: ["data-v3-entered"] });
     const top = node.getBoundingClientRect().top + scrollY - innerHeight * 0.62;
     scrollTo({ top, behavior: "instant" });
-  });
+  }));
+  expect(timing).toMatchObject({ duration: 880, easing: "ease-out" });
   await expect(heading).toHaveAttribute("data-v3-entered", "");
   await expect(heading).toHaveCSS("opacity", "1");
   await expect(heading).toHaveCSS("transform", "none");
@@ -243,4 +255,11 @@ test("Mobile chapter entrances animate complete text blocks and settle in their 
     page.locator("#prozess").evaluate((section) => Math.abs(section.getBoundingClientRect().top -
       parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop))),
   ).toBeLessThan(3);
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await heading.scrollIntoViewIfNeeded();
+  await expect(heading).not.toHaveAttribute("data-v3-entered");
+  await expect(heading).toHaveCSS("opacity", "1");
+  await expect(heading).toHaveCSS("transform", "none");
 });

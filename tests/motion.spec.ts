@@ -26,7 +26,10 @@ test("short desktop hero keeps its headline and inquiry action in view", async (
   await expect.poll(() => frame.evaluate((node) => (node as HTMLElement).style.transform)).not.toBe("");
   const hero = page.locator("#start");
   await expect(hero.getByRole("heading", { level: 1 })).toBeInViewport();
-  await expect(hero.getByRole("link", { name: "Projekt unverbindlich anfragen" })).toBeInViewport();
+  const inquiry = hero.getByRole("link", { name: "Jetzt anfragen" });
+  await expect(inquiry).toBeInViewport();
+  await expect(inquiry).toHaveCSS("background-image", "none");
+  await expect(inquiry).toHaveCSS("box-shadow", "none");
   expect(await page.evaluate(() => scrollY)).toBe(0);
 });
 
@@ -311,6 +314,19 @@ for (const mode of ["mobile", "reduced"] as const) {
     await finalStep.scrollIntoViewIfNeeded();
     await expect(page.locator(".pin-spacer")).toHaveCount(0);
     await expect(process.locator(".home-process-list li")).toHaveCount(4);
+    if (mode === "mobile") {
+      const step = process.locator(".home-process-list li").first();
+      const card = step.locator(".process-card");
+      for (const [position, min, max] of [[.98, .44, .6], [.64, .62, .99], [.18, .99, 1]]) {
+        await step.evaluate((row, fraction) => {
+          scrollBy({ top: row.getBoundingClientRect().top - innerHeight * fraction, behavior: "instant" });
+        }, position);
+        await expect.poll(() => card.evaluate((node, [min, max]) => {
+          const opacity = Number(getComputedStyle(node).opacity);
+          return opacity >= min && opacity <= max;
+        }, [min, max])).toBe(true);
+      }
+    }
     for (const step of await process.locator(".home-process-list li").all()) {
       await step.scrollIntoViewIfNeeded();
       const frame = step.locator(".home-stage-frame");

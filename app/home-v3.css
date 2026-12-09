@@ -139,7 +139,7 @@
   align-items: center;
 }
 .v3-chart {
-  --chart-red: #ef847c;
+  --chart-red: #c44c45;
   background:
     radial-gradient(ellipse at 86% 8%, #49311a80, transparent 62%),
     linear-gradient(147deg, #211c17, #121211 74%);
@@ -415,7 +415,8 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .v3-uses[data-v3-entered] > li {
-    animation: use-chip-enter 520ms var(--ease) var(--chip-delay, 0ms) backwards;
+    animation: use-chip-enter var(--chip-entrance-duration, 520ms)
+      var(--home-entrance-ease, var(--ease)) var(--chip-delay, 0ms) backwards;
   }
   .v3-uses[data-v3-entered] > li::before {
     content: "";
@@ -424,7 +425,7 @@
     z-index: -1;
     opacity: 0;
     background: linear-gradient(112deg, transparent 26%, var(--chip-tint) 42%, #fff 52%, var(--chip-light) 63%, transparent 76%);
-    animation: use-chip-sweep 760ms linear var(--chip-delay, 0ms) backwards;
+    animation: use-chip-sweep var(--chip-sweep-duration, 760ms) linear var(--chip-delay, 0ms) backwards;
   }
   @keyframes use-chip-enter {
     from { opacity: 0.35; transform: translateY(13px) scale(.96); }

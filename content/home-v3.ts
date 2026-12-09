@@ -169,7 +169,7 @@ export const homeV3 = {
       "Ihre Kunden und zukünftigen Mitarbeitenden haben die Wahl. Geben Sie ihnen einen überzeugenden Grund, sich für Ihr Unternehmen zu entscheiden.",
       "Ob Sie mehr qualifizierte Anfragen gewinnen, Ihre Leistungen besser erklären oder als Arbeitgeber sichtbarer werden möchten: Lassen Sie uns darüber sprechen, wie ein professioneller Imagefilm oder Recruitingfilm Sie dabei unterstützen kann.",
     ],
-    ctaLabel: "Jetzt unverbindlich Projekt anfragen",
+    ctaLabel: "Jetzt anfragen",
     ctaHref: "/#anfrage-formular",
     nameLabel: "Name",
     companyLabel: "Firma",

@@ -70,8 +70,8 @@ export function initStore() {
     initialized &&
     (process.env.CMS_PILOT === "1" ||
       db
-        .prepare("SELECT COUNT(*) AS count FROM cms_state WHERE key IN ('home-v3:process-outcome','home-v3:short-copy-with-eyebrow','legal:source-import')")
-        .get()?.count === 3)
+        .prepare("SELECT COUNT(*) AS count FROM cms_state WHERE key IN ('home-v3:process-outcome','home-v3:short-copy-with-eyebrow','home-v3:short-cta','legal:source-import')")
+        .get()?.count === 4)
   )
     return db;
   db.exec("BEGIN IMMEDIATE");
@@ -148,7 +148,7 @@ export function initStore() {
         db.prepare(`UPDATE docs SET ${version}=?, ${revision}=${revision}+1 WHERE collection='pages' AND id='home-v3'`)
           .run(JSON.stringify(updated));
       }
-      db.prepare("INSERT OR IGNORE INTO cms_state(key,value) VALUES('home-v3:short-copy-with-eyebrow','1')").run();
+      db.prepare("INSERT OR IGNORE INTO cms_state(key,value) VALUES('home-v3:short-copy-with-eyebrow','1'),('home-v3:short-cta','1')").run();
 
       // Upgrade the original seed independently for the draft and the published version.
       for (const { id, data } of legalSeedDocuments) {

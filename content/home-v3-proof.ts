@@ -19,7 +19,7 @@ export const proofSections = {
     alt: homePage.alt,
     video: "",
     showreelSlug: homePage.showreelSlug,
-    primary: { label: "Projekt unverbindlich anfragen", href: "#kontakt" },
+    primary: { label: "Jetzt anfragen", href: "#kontakt" },
     secondary: { label: "", href: "" },
   },
   clients: {

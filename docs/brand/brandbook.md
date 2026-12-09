@@ -10,7 +10,7 @@ Archivo in schweren Versalien setzt den ersten Teil der Hauptüberschriften. Ins
 
 Fastschwarz und warmes Weiß wechseln sich in längeren Bild- und Lesestrecken ab. Für kursiven Text auf Schwarz wird ein helleres Rot verwendet; auf Papierflächen steht ein dunkleres Rot. Infozeilen sind kompakt und gesperrt. Filmstart und Projektanfrage haben eindeutige Aktionsbeschriftungen. Die Navigation führt direkt zu den zwei Kernleistungen.
 
-Goldgelb (`#F2CC63`) ergänzt die Palette als zweiter Akzent für Anfragebuttons, den Filmstart und einzelne Chips. Auf Goldgelb steht Text in Fastschwarz. Über die metallische Oberfläche der Buttons läuft beim Eintritt ins Sichtfeld, bei Hover und bei Tastaturfokus ein Lichtreflex. Linien auf Papier verwenden den dunkleren Goldton `#896320`.
+Goldgelb (`#F2CC63`) ergänzt die Palette als zweiter Akzent für Anfragebuttons, den Filmstart und einzelne Chips. Die Buttons haben eine einfarbige goldgelbe Fläche und Text in Fastschwarz. Linien auf Papier verwenden den dunkleren Goldton `#896320`.
 
 ## Stimme und Material
 
