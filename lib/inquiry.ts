@@ -1,4 +1,4 @@
-import { inquiryCopy } from "@/content/inquiry";
+import { homeV48Inquiry, inquiryCopy } from "@/content/inquiry";
 
 export function isMailbox(value: string) {
   const parts = value.split("@");
@@ -49,7 +49,11 @@ export function parseInquiry(data: Record<string, unknown>): Inquiry {
   };
 }
 
-export function validateInquiry(values: Inquiry, form: "contact" | "homepage" = "contact"): InquiryErrors {
+export function validateInquiry(
+  values: Inquiry,
+  form: "contact" | "homepage" | "home-v48" = "contact",
+): InquiryErrors {
+  const options = form === "home-v48" ? homeV48Inquiry : inquiryCopy;
   const errors: InquiryErrors = {};
   if (!values.name || values.name.length > 150 || /[\r\n]/.test(values.name))
     errors.name = "Bitte geben Sie Ihren Namen an (maximal 150 Zeichen).";
@@ -64,12 +68,12 @@ export function validateInquiry(values: Inquiry, form: "contact" | "homepage" = 
     errors.phone = "Bitte prüfen Sie die Telefonnummer.";
   if (form === "homepage"
     ? !["imagefilme", "recruitingfilme"].includes(values.service)
-    : !inquiryCopy.services.some((option) => option.value === values.service))
+    : !options.services.some((option) => option.value === values.service))
     errors.service = "Bitte wählen Sie eine Leistung aus.";
-  if (!values.description || values.description.length > 5000)
+  if ((!values.description && form !== "home-v48") || values.description.length > 5000)
     errors.description =
       "Bitte beschreiben Sie Ihr Vorhaben in maximal 5.000 Zeichen.";
-  if (values.budget && !inquiryCopy.budgets.includes(values.budget))
+  if (values.budget && !options.budgets.includes(values.budget))
     errors.budget = "Bitte wählen Sie eine der Budgetspannen aus.";
   if (!values.privacy)
     errors.privacy = "Bitte bestätigen Sie die Datenschutzhinweise.";

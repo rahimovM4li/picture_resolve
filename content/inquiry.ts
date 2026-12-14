@@ -28,3 +28,11 @@ export const inquiryCopy = {
     "Ab 25.000 €",
   ],
 };
+
+export const homeV48Inquiry = {
+  services: [
+    ...inquiryCopy.services,
+    { value: "social-media", label: "Social Media" },
+  ],
+  budgets: ["Noch offen", "Bis 1.500 €", "1.500–5.000 €", "5.000–15.000 €"],
+};

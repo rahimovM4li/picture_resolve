@@ -1,5 +1,7 @@
 import { customerDemo } from "@/lib/demo";
 import { headers } from "next/headers";
+import { notFound } from "next/navigation";
+import { previewSelection } from "@/lib/cms/read";
 import { HomeEditorialMotion } from "@/components/home-editorial-motion";
 import { HomeScrollProgress } from "@/components/home-scroll-progress";
 import {
@@ -62,7 +64,9 @@ export async function generateMetadata() {
 
 export default async function HomeV3({
   searchParams,
-}: Pick<PageProps<"/">, "searchParams">) {
+}: Pick<PageProps<"/redaktion/startseite">, "searchParams">) {
+  const selection = await previewSelection();
+  if (selection !== "pages/home-v3" && selection !== "pages/home") notFound();
   const [home, archive, projects, services, site, preview, params] =
     await Promise.all([
       getHomeV3(),

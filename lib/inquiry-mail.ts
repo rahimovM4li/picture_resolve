@@ -1,6 +1,6 @@
 import nodemailer from "nodemailer";
 import { isMailbox, type Inquiry } from "./inquiry";
-import { inquiryCopy } from "@/content/inquiry";
+import { homeV48Inquiry } from "@/content/inquiry";
 
 export function createInquiryMailer() {
   const host = process.env.SMTP_HOST;
@@ -35,7 +35,7 @@ export function createInquiryMailer() {
     disableUrlAccess: true,
   });
   return async (inquiry: Inquiry, id: string) => {
-    const service = inquiryCopy.services.find(
+    const service = homeV48Inquiry.services.find(
       (item) => item.value === inquiry.service,
     )!.label;
     const fields = [
