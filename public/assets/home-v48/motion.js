@@ -1,4 +1,4 @@
-// Startseite V48 – Animationen aus dem HTML-Export.
+// Startseite P – Animationen aus dem HTML-Export.
 (() => {
   // One read phase per scroll frame, followed by all DOM writes. Section
   // boundaries only change on layout shifts (fonts, media, FAQ, viewport).
@@ -61,6 +61,8 @@
       (entries) => {
         for (const { target, isIntersecting } of entries) {
           target.classList.toggle("motion-away", !isIntersecting);
+          if (target.id !== "top")
+            target.classList.toggle("pr-idle", !isIntersecting);
           const svg = filters.get(target);
           if (isIntersecting) svg?.unpauseAnimations();
           else svg?.pauseAnimations();
@@ -69,6 +71,7 @@
       { rootMargin: "480px 0px" },
     );
     sections.forEach((section) => visible.observe(section));
+    visible.observe(document.querySelector("footer"));
   }
 
   function prCount(el) {
@@ -198,29 +201,97 @@
     });
   }
 
+  function prSet() {
+    const banner = document.querySelector(".set-bn");
+    const stage = banner.querySelector(".set-stage");
+    const slides = [...banner.querySelectorAll(".set-sl")];
+    const progress = banner.querySelector(".set-prog i");
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let active = 0;
+    let visible = false;
+    progress?.classList.add("run");
+    effects.push((y, height) => {
+      const { top, bottom } = bounds.get(banner);
+      visible = bottom >= y - 200 && top <= y + height + 200;
+      if (reduced || bottom < y || top > y + height) return;
+      const p = (top + bottom - 2 * y - height) / (height + bottom - top);
+      return () => stage.style.setProperty("--py", (-6 * p).toFixed(2) + "%");
+    });
+    setInterval(() => {
+      if (!visible || document.hidden) return;
+      slides[active].classList.remove("on");
+      active = (active + 1) % slides.length;
+      slides[active].classList.add("on");
+      slides[(active + 1) % slides.length].loading = "eager";
+      if (progress) {
+        progress.classList.remove("run");
+        void progress.offsetWidth;
+        progress.classList.add("run");
+      }
+    }, 4000);
+  }
+
   function prWy() {
-    for (const selector of [".wy-n", ".steps .st-num"]) {
-      const numbers = [...document.querySelectorAll(selector)];
-      if (!numbers.length) continue;
-      const section = numbers[0].closest("section");
-      const previous = numbers.map(() => false);
-      effects.push((y, height) => {
-        const line = height > 1400 ? Infinity : height * 0.82;
-        const { top, bottom } = bounds.get(section);
-        const hits = numbers.map((number) => {
-          if (y + line >= bottom) return true;
-          if (y + line <= top) return false;
-          const rect = number.getBoundingClientRect();
-          return rect.top + rect.height / 2 < line;
+    var list = document.querySelector(".wy-list");
+    if (!list || list.dataset.wy) return;
+    list.dataset.wy = "1";
+    (function () {
+      var ws = [].slice.call(list.querySelectorAll(".wy-n"));
+      if (!ws.length) return;
+      function go() {
+        ws.forEach(function (n, i) {
+          setTimeout(
+            function () {
+              n.classList.add("hit");
+            },
+            250 + i * 450,
+          );
         });
-        if (hits.every((hit, i) => hit === previous[i])) return;
-        return () =>
-          numbers.forEach((number, i) => {
-            number.classList.toggle("hit", hits[i]);
-            previous[i] = hits[i];
-          });
+      }
+      if (!("IntersectionObserver" in window)) {
+        go();
+        return;
+      }
+      var o = new IntersectionObserver(
+        function (es) {
+          if (es[0].isIntersecting) {
+            o.disconnect();
+            go();
+          }
+        },
+        { threshold: 0.35 },
+      );
+      o.observe(ws[0]);
+    })();
+
+    const steps = document.querySelector(".steps");
+    const numbers = [...steps.querySelectorAll(".st-num")];
+    const section = steps.closest("section");
+    const previous = numbers.map(() => false);
+    effects.push((y, height) => {
+      const { top, bottom } = bounds.get(section);
+      if (steps.classList.contains("stv-go") || y + height < top || y > bottom)
+        return;
+      const rect = steps.getBoundingClientRect();
+      if (rect.top < height * 0.8 && rect.bottom > height * 0.1)
+        return () => steps.classList.add("stv-go");
+    });
+    effects.push((y, height) => {
+      const line = height > 1400 ? Infinity : height * 0.82;
+      const { top, bottom } = bounds.get(section);
+      const hits = numbers.map((number) => {
+        if (y + line >= bottom) return true;
+        if (y + line <= top) return false;
+        const rect = number.getBoundingClientRect();
+        return rect.top + rect.height / 2 < line;
       });
-    }
+      if (hits.every((hit, i) => hit === previous[i])) return;
+      return () =>
+        numbers.forEach((number, i) => {
+          number.classList.toggle("hit", hits[i]);
+          previous[i] = hits[i];
+        });
+    });
   }
 
   function prBag() {
@@ -343,11 +414,40 @@
     video.play()?.catch(() => {});
   }
 
+  function prTimecode(video) {
+    const counter = video.closest(".ph")?.querySelector(".pj-tc");
+    video.muted = true;
+    video.addEventListener("playing", () => video.classList.add("on"), {
+      once: true,
+    });
+    if (!counter) return;
+    let pending = false;
+    function scheduleTick() {
+      if (pending || video.paused) return;
+      pending = true;
+      if (video.requestVideoFrameCallback)
+        video.requestVideoFrameCallback(tick);
+      else requestAnimationFrame(tick);
+    }
+    function tick() {
+      pending = false;
+      const time = video.currentTime;
+      const parts = [time / 3600, (time / 60) % 60, time % 60, (time % 1) * 24];
+      const text = parts
+        .map((n) => String(Math.floor(n)).padStart(2, "0"))
+        .join(":");
+      if (counter.textContent !== text) counter.textContent = text;
+      scheduleTick();
+    }
+    video.addEventListener("playing", scheduleTick);
+  }
+
   function prLazyVid() {
     const hover = matchMedia("(hover: hover)").matches;
     const videos = [...document.querySelectorAll("video[data-src]")].filter(
       (video) => !video.dataset.hover || hover,
     );
+    videos.filter((v) => v.classList.contains("pj-vid")).forEach(prTimecode);
     function load(video) {
       if (video.hasAttribute("src")) return;
       video.preload = "auto";
@@ -360,7 +460,7 @@
       });
       return;
     }
-    // Buffer the files ahead of time, but only decode the synchronized pair
+    // Buffer the files ahead of time, but only decode the videos
     // while the card is approaching or inside the viewport.
     const preload = new IntersectionObserver(
       (entries) => {
@@ -381,7 +481,7 @@
           } else target.pause();
         }
       },
-      { rootMargin: "100px 0px" },
+      { rootMargin: "200px 0px" },
     );
     videos.forEach((video) => {
       preload.observe(video);
@@ -390,68 +490,70 @@
   }
 
   function prFilm() {
-    const section = document.getElementById("film");
-    const video = section.querySelector(".fms-vid");
-    const shade = section.querySelector(".fms-shade");
-    const src =
-      window.innerWidth < 700 && video.dataset.mob
-        ? video.dataset.mob
-        : video.dataset.film;
-    const simple =
-      window.innerHeight > 1400 ||
-      matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (simple) section.classList.add("fms-static");
-
-    let playing = false;
-    let stage = 0;
-    let lastOpacity = "";
-    effects.push((y, height) => {
-      const { top, bottom } = bounds.get(section);
-      const load =
-        !video.hasAttribute("src") &&
-        top < y + height * 3 &&
-        bottom > y - height;
-      const visible = top < y + height && bottom > y;
-      const p = simple ? 0 : (y - top) / (bottom - top - height);
-      let next = 0;
-      if (!simple && top <= y + height * 0.75) {
-        next = 1;
-        if (p > 0.26) next = 2;
-        if (p > 0.5) next = 3;
-        if (p > 0.74) next = 4;
-      }
-      const opacity = simple
-        ? ""
-        : Math.max(0.25, 0.8 - 0.55 * Math.max(0, (p - 0.05) / 0.8)).toFixed(3);
-      if (
-        !load &&
-        visible === playing &&
-        stage === next &&
-        lastOpacity === opacity
-      )
-        return;
-      return () => {
-        if (load) {
-          video.preload = "auto";
-          video.src = src;
-        }
-        if (playing !== visible) {
-          playing = visible;
-          if (visible) playVideo(video);
-          else video.pause();
-        }
-        if (stage !== next) {
-          for (let i = 1; i <= 4; i++)
-            section.classList.toggle("s" + i, i <= next);
-          if (!next) video.currentTime = 0;
-          stage = next;
-        }
-        if (lastOpacity !== opacity) {
-          shade.style.opacity = opacity;
-          lastOpacity = opacity;
-        }
-      };
+    var sec = document.getElementById("film");
+    if (!sec || sec.dataset.fm) return;
+    sec.dataset.fm = "1";
+    var v = sec.querySelector(".fms-vid"),
+      sh = sec.querySelector(".fms-shade");
+    var mob = (window.innerWidth || 1200) < 700;
+    var vsrc = mob && v.dataset.mob ? v.dataset.mob : v.dataset.film,
+      loaded = false;
+    sec.classList.add("fms-auto");
+    if (sh) sh.style.opacity = ".7";
+    function load() {
+      if (loaded) return;
+      loaded = true;
+      v.preload = "auto";
+      v.src = vsrc;
+    }
+    function sync() {
+      var t = v.currentTime || 0;
+      sec.classList.add("s1");
+      sec.classList.toggle("s2", t >= 4.7);
+      sec.classList.toggle("s3", t >= 9.3);
+      sec.classList.toggle("fms-end", t > 14);
+    }
+    v.addEventListener("timeupdate", function () {
+      if (sec.dataset.run) sync();
     });
+    function start() {
+      if (sec.dataset.run) return;
+      sec.dataset.run = "1";
+      load();
+      v.currentTime = 0;
+      sec.classList.remove("s2", "s3", "fms-end");
+      sec.classList.add("s1");
+      playVideo(v);
+    }
+    function stop() {
+      if (!sec.dataset.run) return;
+      delete sec.dataset.run;
+      v.pause();
+      sec.classList.remove("s1", "s2", "s3", "fms-end");
+    }
+    if (!("IntersectionObserver" in window)) {
+      start();
+      return;
+    }
+    var pre = new IntersectionObserver(
+      function (es) {
+        if (es[0].isIntersecting) {
+          load();
+          pre.disconnect();
+        }
+      },
+      { rootMargin: "1200px 0px" },
+    );
+    pre.observe(sec);
+    var io = new IntersectionObserver(
+      function (es) {
+        var e = es[0];
+        if (e.intersectionRatio >= 0.6) start();
+        else if (e.intersectionRatio < 0.15) stop();
+      },
+      { threshold: [0, 0.15, 0.6] },
+    );
+    io.observe(sec);
   }
 
   function prParallax(box, selector, interactive) {
@@ -697,7 +799,7 @@
           if (e.isIntersecting && e.intersectionRatio >= 0.6 && !shown) go();
           else if (!e.isIntersecting && shown) reset();
         },
-        { threshold: [0, 0.2, 0.3, 0.4, 0.5, 0.6] },
+        { threshold: Array.from({ length: 21 }, (_, i) => i / 20) },
       ).observe(root);
   }
   function prMap(root) {
@@ -734,9 +836,12 @@
         if (
           e.isIntersecting &&
           e.intersectionRatio >=
-            Math.min(
-              0.6,
-              (window.innerHeight * 0.7) / Math.max(1, root.offsetHeight),
+            Math.max(
+              0.05,
+              Math.min(
+                0.4,
+                (window.innerHeight * 0.5) / Math.max(1, root.offsetHeight),
+              ) - 0.02,
             )
         )
           root.classList.add(cls);
@@ -747,7 +852,7 @@
           root.classList.remove("kl-reset");
         }
       },
-      { threshold: [0, 0.2, 0.3, 0.4, 0.5, 0.6] },
+      { threshold: Array.from({ length: 21 }, (_, i) => i / 20) },
     ).observe(root);
   }
   const el = document.querySelector(".kl"),
@@ -844,6 +949,7 @@
   prBag();
   prWy();
   prHero();
+  prSet();
   startMotion();
   document.querySelectorAll(".cnt").forEach(prCount);
   prReveal(document.querySelector(".lg-grid"), "lg-go");

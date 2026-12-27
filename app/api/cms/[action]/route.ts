@@ -179,9 +179,12 @@ async function edit(
       const id = action === "create" ? randomUUID() : String(body.id);
       if (action === "preview") {
         const doc = checkPreview(collection, id);
-        const path = collection === "pages" && (id === "home-v3" || id === "home")
-          ? "/redaktion/startseite/" + (id === "home" ? "#projekte" : "")
-          : previewPath(collection, id, doc.data);
+        let path = previewPath(collection, id, doc.data);
+        if (collection === "pages") {
+          if (id === "home-v3" || id === "home")
+            path = "/redaktion/startseite/" + (id === "home" ? "#projekte" : "");
+          if (id === "datenschutz") path = "/redaktion/datenschutz/";
+        }
         if (!path)
           throw new CmsError("Für die Vorschau fehlt ein gültiger URL-Name.");
         const selection = collection + "/" + id;

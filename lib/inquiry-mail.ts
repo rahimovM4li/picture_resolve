@@ -1,6 +1,6 @@
 import nodemailer from "nodemailer";
 import { isMailbox, type Inquiry } from "./inquiry";
-import { homeV48Inquiry } from "@/content/inquiry";
+import { homeV48Inquiry, privacyTopics } from "@/content/inquiry";
 
 export function createInquiryMailer() {
   const host = process.env.SMTP_HOST;
@@ -35,11 +35,13 @@ export function createInquiryMailer() {
     disableUrlAccess: true,
   });
   return async (inquiry: Inquiry, id: string) => {
-    const service = homeV48Inquiry.services.find(
-      (item) => item.value === inquiry.service,
-    )!.label;
+    const topic = privacyTopics.find((item) => item.value === inquiry.service);
+    const service =
+      topic?.label ??
+      homeV48Inquiry.services.find((item) => item.value === inquiry.service)!
+        .label;
     const fields = [
-      ["Leistung", service],
+      [topic ? "Anliegen" : "Leistung", service],
       ["Name", inquiry.name],
       ["E-Mail", inquiry.email],
       ["Unternehmen", inquiry.company],
@@ -51,7 +53,7 @@ export function createInquiryMailer() {
       to,
       replyTo: { name: inquiry.name, address: inquiry.email },
       messageId: `<${id}@${from.split("@").pop()}>`,
-      subject: `Projektanfrage · ${service}`,
+      subject: `${topic ? "Datenschutzanfrage" : "Projektanfrage"} · ${service}`,
       text: [
         ...fields
           .filter(([, value]) => value)

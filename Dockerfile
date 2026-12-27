@@ -14,6 +14,7 @@ COPY --from=build /app/node_modules ./node_modules
 COPY --from=build --chown=node:node /app/.next ./.next
 COPY --from=build /app/public ./public
 COPY --from=build /app/content/home-v48.html ./content/home-v48.html
+COPY --from=build /app/content/datenschutz.html ./content/datenschutz.html
 COPY --from=build /app/lib/cms/accounts.mjs ./lib/cms/accounts.mjs
 COPY --from=build /app/scripts ./scripts
 COPY --from=build /app/package.json /app/next.config.ts ./

@@ -1,4 +1,4 @@
-import { homeV48Inquiry, inquiryCopy } from "@/content/inquiry";
+import { homeV48Inquiry, inquiryCopy, privacyTopics } from "@/content/inquiry";
 
 export function isMailbox(value: string) {
   const parts = value.split("@");
@@ -51,7 +51,7 @@ export function parseInquiry(data: Record<string, unknown>): Inquiry {
 
 export function validateInquiry(
   values: Inquiry,
-  form: "contact" | "homepage" | "home-v48" = "contact",
+  form: "contact" | "homepage" | "home-v48" | "privacy" = "contact",
 ): InquiryErrors {
   const options = form === "home-v48" ? homeV48Inquiry : inquiryCopy;
   const errors: InquiryErrors = {};
@@ -66,13 +66,23 @@ export function validateInquiry(
     errors.company = "Bitte kürzen Sie den Unternehmensnamen auf 200 Zeichen.";
   if (values.phone && !/^[\d\s+()./-]{3,60}$/.test(values.phone))
     errors.phone = "Bitte prüfen Sie die Telefonnummer.";
-  if (form === "homepage"
-    ? !["imagefilme", "recruitingfilme"].includes(values.service)
-    : !options.services.some((option) => option.value === values.service))
+  if (form === "privacy") {
+    if (!privacyTopics.some((topic) => topic.value === values.service))
+      errors.service = "Bitte wählen Sie ein Anliegen aus.";
+  } else if (
+    form === "homepage"
+      ? !["imagefilme", "recruitingfilme"].includes(values.service)
+      : !options.services.some((option) => option.value === values.service)
+  )
     errors.service = "Bitte wählen Sie eine Leistung aus.";
-  if ((!values.description && form !== "home-v48") || values.description.length > 5000)
+  if (
+    (!values.description && form !== "home-v48") ||
+    values.description.length > 5000
+  )
     errors.description =
-      "Bitte beschreiben Sie Ihr Vorhaben in maximal 5.000 Zeichen.";
+      form === "privacy"
+        ? "Bitte geben Sie Ihre Nachricht ein (maximal 5.000 Zeichen)."
+        : "Bitte beschreiben Sie Ihr Vorhaben in maximal 5.000 Zeichen.";
   if (values.budget && !options.budgets.includes(values.budget))
     errors.budget = "Bitte wählen Sie eine der Budgetspannen aus.";
   if (!values.privacy)

@@ -36,3 +36,11 @@ export const homeV48Inquiry = {
   ],
   budgets: ["Noch offen", "Bis 1.500 €", "1.500–5.000 €", "5.000–15.000 €"],
 };
+
+export const privacyTopics = [
+  { value: "privacy-question", label: "Frage zum Datenschutz" },
+  { value: "privacy-access", label: "Auskunft über meine Daten" },
+  { value: "privacy-delete", label: "Daten löschen lassen" },
+  { value: "privacy-withdraw", label: "Einwilligung zurücknehmen" },
+  { value: "privacy-other", label: "Etwas anderes" },
+];
