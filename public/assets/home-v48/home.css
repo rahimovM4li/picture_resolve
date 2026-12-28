@@ -7569,9 +7569,8 @@ section#top {
     bottom: 56px;
   }
   .set-bar {
-    left: 20px;
-    right: auto;
-    bottom: 22px;
+    right: 20px;
+    bottom: 28px;
   }
   .set-prog {
     width: 56px;
